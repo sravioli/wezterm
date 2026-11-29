@@ -11,7 +11,3 @@ end
 if Opts.format_window_title.enabled then
   require "events.format-window-title"
 end
-
-if pcall(require, "overrides.events") then
-  require "overrides.events"
-end

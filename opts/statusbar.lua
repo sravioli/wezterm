@@ -1,9 +1,10 @@
 ---@module 'opts.statusbar'
 
--- Status bar options, passed to mosaic.setup() by plugs/mosaic.lua.
+-- Default status bar options: plugins.lua merges `plugins.mosaic`
+-- overrides on top and passes the result to mosaic.setup().
 -- The powerline preset supplies the built-in modules; chord's mosaic
--- integrations supply `mode` and `hints`. plugs.chord is required lazily
--- because plugs.mosaic reads this file while loading.
+-- integrations supply `mode` and `hints`. utils.chord is required lazily
+-- because mosaic's setup reads this file.
 
 ---@type Mosaic.Options
 return {
@@ -38,7 +39,7 @@ return {
     ["chord.hints"] = {
       -- Leader held: list the leader bindings (modes, pickers, ...).
       leader = function(width, theme)
-        return require("plugs.chord").leader_hint_layout(width, theme, theme.ansi[2])
+        return require("utils.chord").leader_hint_layout(width, theme, theme.ansi[2])
       end,
     },
   },

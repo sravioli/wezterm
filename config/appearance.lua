@@ -2,7 +2,10 @@ local Opts = require("opts").config ---@class Opts.Config
 
 local Config = {}
 
-require("plugs.kanagawa").apply_to_config(Config, { scheme = "wave" })
+require("kanagawa.api").apply_to_config(
+  Config,
+  require("utils.overrides").plugin("kanagawa", { scheme = "wave" })
+)
 
 local theme = Config.color_schemes[Config.color_scheme]
 

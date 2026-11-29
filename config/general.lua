@@ -1,7 +1,7 @@
-local warp = require "plugs.warp" ---@class Warp.Api
+local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
 
-local sigil = require "plugs.sigil" ---@class Sigil.Api
+local sigil = require "sigil.api" ---@class Sigil.Api
 
 local Config = {}
 

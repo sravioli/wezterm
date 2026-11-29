@@ -3,8 +3,8 @@
 -- Tab title rules (Copilot, shells, Neovim) used as mosaic's `tabs.title`
 -- hook: `fun(tab, max_cells): string`. mosaic draws the rest of the tab.
 
-local sigil = require "plugs.sigil" ---@class Sigil.Api
-local warp = require "plugs.warp" ---@class Warp.Api
+local sigil = require "sigil.api" ---@class Sigil.Api
+local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
 local str = warp.string ---@class Warp.String
 
