@@ -2,7 +2,7 @@
 
 local wt = require "wezterm" ---@class Wezterm
 
-local chord = require "plugs.chord" ---@class Chord
+local chord = require "utils.chord" ---@class Chord
 
 wt.on("augment-command-palette", function(_window, _pane)
   local entries = chord.palette_commands()

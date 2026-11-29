@@ -124,7 +124,8 @@ saved selection. Adapter discovery runs when the GPU picker opens, not while
 loading the base config. Legacy vendor-only selections require one discovery
 pass to migrate to an adapter descriptor.
 To keep an explicit adapter, select it in the GPU picker or set
-`webgpu_preferred_adapter` in `overrides.config`.
+`webgpu_preferred_adapter` in a `config` function in `overrides/` (see
+`overrides/README.md`).
 
 <details>
 <summary>See picker screenshots</summary>

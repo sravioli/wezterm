@@ -5,7 +5,7 @@
     "sravioli/beacon.wz": { "commit": "2e90b7a69f8926e1d52e66f011cb71aa111a6305", "ref": "main" },
     "sravioli/chord.wz": { "commit": "c7c4122c660b511102fda1f2ce1bc26e3ee62964", "ref": "main" },
     "sravioli/harbor.wz": { "commit": "03e7f449eb6faf0f08fb2dcae59ed736c7359117", "ref": "main" },
-    "sravioli/jetpack.wz": { "commit": "d6ffc0e67bea0f463ef79cadd6442647a514b2a9", "ref": "0.2.0", "prev": "02b4dc8f0bcf9612354148a36e08681b43e58d83", "prev_ref": "0.1.1" },
+    "sravioli/jetpack.wz": { "commit": "7d792f9d39c598ce29cc3316cc83e2ee3d8a4f1f", "ref": "0.3.0", "prev": "d6ffc0e67bea0f463ef79cadd6442647a514b2a9", "prev_ref": "0.2.0" },
     "sravioli/lantern.wz": { "commit": "e2b790eca3ec6c69622f3df3a38c974be4f21bb5", "ref": "main" },
     "sravioli/memo.wz": { "commit": "4c62d1178c860f7047c1f32a48420dad7b7f34f6", "ref": "main" },
     "sravioli/mosaic.wz": { "commit": "5e6cdae3861d3613ebed05dd84a39542de0dd0b8", "ref": "main" },

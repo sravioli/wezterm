@@ -6,7 +6,6 @@ error "cannot require a meta file!"
 ---Collect and merge configuration modules into a final WezTerm config object.
 ---
 ---Supports the WezTerm config builder with optional strict mode.
----Configuration overrides are loaded from `overrides.config` when available.
 ---
 ---### Example Usage
 ---~~~lua

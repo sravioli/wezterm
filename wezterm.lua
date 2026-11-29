@@ -13,7 +13,7 @@ else
     "git",
     "clone",
     "--branch",
-    "0.2.0",
+    "0.3.0",
     "https://github.com/sravioli/jetpack.wz",
     jetpack_dir,
   }
@@ -24,47 +24,16 @@ package.path = jetpack_dir
   .. "/plugin/?/init.lua;"
   .. package.path
 
-local jetpack = require "plugs.jetpack"
-jetpack.setup {
-  spec = {
-    { "sravioli/jetpack.wz", version = "^0.2" },
-    "sravioli/warp.wz",
-    "sravioli/warden.wz",
-    "sravioli/beacon.wz",
-    "sravioli/chord.wz",
-    {
-      "sravioli/lantern.wz",
-      config = function(_, c)
-        require("plugs.lantern").rekindle(c)
-      end,
-    },
-    {
-      "sravioli/harbor.wz",
-      config = function(_, c)
-        require("plugs.harbor").apply_to_config(c)
-      end,
-    },
-    "sravioli/memo.wz",
-    {
-      "sravioli/mosaic.wz",
-      config = function(_, c)
-        if require("opts").events.update_status.enabled then
-          require("plugs.mosaic").apply_to_config(c)
-        end
-      end,
-    },
-    "sravioli/sigil.wz",
-    "sravioli/stargaze.wz",
-    "kanagawa-community/wezterm",
-  },
-}
+-- Before any plugin loads: override files feed the spec and every setup.
+local overrides = require "utils.overrides"
+overrides.load()
+
+local jetpack = require "jetpack.api"
+jetpack.setup(overrides.plugin("jetpack", { spec = overrides.spec(require "plugins") }))
 
 require "events"
 
-require "plugs.beacon"
-require "plugs.stargaze"
-
-local chord = require "plugs.chord" ---@class Chord
+local chord = require "utils.chord" ---@class Chord
 
 ---@class Configuration
 local config = require("config")
@@ -74,14 +43,17 @@ local config = require("config")
 
 -- Before harbor's `apply_to_config`, which jetpack runs below.
 chord.use_harbor_status_hints()
--- Runs the specs' `config` in spec order: lantern, harbor, mosaic.
+-- Runs the specs' `config` (plugins.lua) in order: lantern, harbor, mosaic.
 jetpack.apply_to_config(config)
 
-local ok, overrides = pcall(require, "overrides.mappings")
-if ok then
-  chord.apply_overrides(config, overrides)
+for _, mappings in ipairs(overrides.list "mappings") do
+  chord.apply_overrides(config, mappings)
 end
 
 chord.apply(config)
+
+for _, configure in ipairs(overrides.list "config") do
+  configure(config)
+end
 
 return config

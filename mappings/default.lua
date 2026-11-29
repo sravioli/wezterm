@@ -4,7 +4,7 @@
 
 ---@diagnostic disable-next-line: undefined-field
 local act = require("wezterm").action
-local key = require "plugs.chord" ---@class Chord
+local key = require "utils.chord" ---@class Chord
 local modes = require "mappings.modes"
 
 -- selene: allow(incorrect_standard_library_use)
@@ -75,12 +75,12 @@ key.maps(Config, {
   modes.lantern:activate("<leader>p", "lantern mode", { one_shot = true }),
 
   -- ── Harbor ──────────────────────────────────────────────────────────────
-  { "<leader>o", require("plugs.harbor").action.pick(), "harbor picker" },
-  { "<leader>b", require("plugs.harbor").action.previous(), "previous workspace" },
-  { "<C-S-q>", require("plugs.harbor").action.quit(), "save workspaces and quit" },
+  { "<leader>o", require("harbor.api").action.pick(), "harbor picker" },
+  { "<leader>b", require("harbor.api").action.previous(), "previous workspace" },
+  { "<C-S-q>", require("harbor.api").action.quit(), "save workspaces and quit" },
 
   -- ── Jetpack ─────────────────────────────────────────────────────────────
-  { "<leader>j", require("plugs.jetpack").action.open(), "jetpack picker" },
+  { "<leader>j", require("jetpack.api").action.open(), "jetpack picker" },
 
   -- ── F-key tab activation (F1-F24) ────────────────────────────────────────
   tunpack(fkey_mappings),
