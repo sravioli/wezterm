@@ -1,6 +1,6 @@
 ---@module "events.augment-window-title"
 
-local warp = require "plugs.warp" ---@class Warp.Api
+local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
 local wt = require "wezterm" ---@class Wezterm
 

@@ -1,22 +1,11 @@
----@module "plugs.chord"
+---@module "utils.chord"
 ---@author sravioli
 ---@license GNU-GPLv3
 
 local wt = require "wezterm" ---@class Wezterm
 local act = wt.action
-local chord = wt.plugin.require "https://github.com/sravioli/chord.wz"
-
-chord.setup {
-  command = {
-    desc = "key search",
-    include_defaults = true,
-    style = {
-      enabled = true,
-      formatter = "ribbon",
-      mode_fg = "#1a1b26",
-    },
-  },
-}
+-- chord.wz, plus this config's helpers. `chord.setup` runs from plugins.lua.
+local chord = require "chord.api" ---@class Chord
 
 local palette_config
 local leader_hints
@@ -48,14 +37,14 @@ end
 
 local function invalidate_cache_action()
   return wt.action_callback(function(_, _, _)
-    require("plugs.memo").cache.clear()
+    require("memo.api").cache.clear()
   end)
 end
 
 ---Config commands, shared by Chord's command picker and WezTerm's palette.
 ---@return table[]
 local function commands()
-  local lantern = require "plugs.lantern" ---@class Lantern
+  local lantern = require "lantern.api" ---@class Lantern
 
   return {
     {
@@ -210,7 +199,7 @@ end
 ---@param accent string key colour
 ---@return table ribbon layout
 function chord.leader_hint_layout(width, theme, accent)
-  local ribbon = require "plugs.ribbon"
+  local ribbon = require("warp.api").ribbon
   local bg, fg = tostring(theme.tab_bar.background), tostring(theme.foreground)
   local dim = theme.brights and tostring(theme.brights[1]) or fg
   accent = tostring(accent)
@@ -350,7 +339,7 @@ function chord.palette(opts)
 end
 
 function chord.use_harbor_status_hints()
-  local harbor = require "plugs.harbor"
+  local harbor = require "harbor.api"
   harbor.set_picker_adapter {
     keys = chord.table {
       { "<C-S-A-Left>", chord.hint_action(nil, -1), "previous hints" },

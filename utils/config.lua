@@ -5,7 +5,7 @@ local Opts = require("opts").utils.config ---@class Opts.Utils.Config
 ---@class Configuration
 local M = {
   modules = {},
-  log = require("plugs.log").new("Config", Opts.log.enabled),
+  log = require("warp.api").log.new "Config",
 }
 M.__index = M
 
@@ -46,23 +46,12 @@ end
 function M:init()
   local final_config = {}
 
-  -- Shallow merge the base modules before applying user overrides.
+  -- Shallow merge: each module owns its keys.
   for i = 1, #self.modules do
     local mod = self.modules[i]
     for k, v in pairs(mod) do
       final_config[k] = v
     end
-  end
-
-  local ok, overrides = pcall(require, "overrides.config")
-  if ok then
-    if overrides.keys ~= nil or overrides.key_tables ~= nil then
-      M.log:warn "`overrides.config` cannot define `keys` or `key_tables`; use `overrides.mappings`"
-      overrides.keys = nil
-      overrides.key_tables = nil
-    end
-
-    final_config = require("plugs.warp").table.merge("force", final_config, overrides)
   end
 
   local wt = require "wezterm"

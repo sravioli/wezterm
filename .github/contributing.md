@@ -213,15 +213,14 @@ Rename-Item "$env:USERPROFILE\.config\wezterm.bak" "wezterm"
 
 This is a modular WezTerm configuration written in Lua. The main pieces are:
 
-- **`wezterm.lua`** - Entry point. Loads events (side-effect), builds the config via `Config:add()` chaining, applies mapping overrides through Chord, then registers Chord commands.
+- **`wezterm.lua`** - Entry point. Reads `overrides/`, pins plugins with jetpack, loads events (side-effect), builds the config via `Config:add()` chaining, applies the override files' `mappings` through Chord, then runs their `config` functions.
 - **`config/`** - Config modules (appearance, font, GPU, tab bar, general). Each returns a table of WezTerm options.
 - **`events/`** - WezTerm event handlers (status bar, tab title, window title, etc.). Conditionally loaded based on `Opts`.
 - **`mappings/`** - Keybindings using Vim-style notation (`<C-S-a>`, `<leader>w`). Split into `default.lua` (global keys) and `modes.lua` (modal key tables).
-- **`opts/`** - Central configuration registry. Controls feature flags, statusbar modules, and local config-builder options. Optional features check `Opts.X.enabled` before loading.
-- **`plugs/`** - Central plugin wrappers. Consumer modules require `plugs.<name>` instead of calling `wezterm.plugin.require()` directly.
-- **`utils/`** - Shared utilities that remain local to this config: config builder, tab titles, and assertion helpers.
-- **`plugins/`** - Local source checkouts for standalone `.wz` plugins. Published plugins are loaded through `plugs/`.
-- **`overrides/`** - **User customization layer.** Each subdirectory (`config/`, `events/`, `mappings/`, `opts/`) is loaded with `pcall(require, "overrides.<module>")`. If the file exists it's merged in, otherwise it's silently skipped.
+- **`opts/`** - Central configuration registry. Controls feature flags and local config-builder options. Optional features check `Opts.X.enabled` before loading. `opts/statusbar.lua` holds mosaic's default options; it is not part of `Opts`.
+- **`plugins.lua`** - The jetpack spec: every plugin, its default `opts` (merged with the `plugins.<name>` overrides), `init` and `config`. jetpack runs `opts`/`init` in `jetpack.setup` and `config` in `jetpack.apply_to_config`.
+- **`utils/`** - Shared utilities that remain local to this config: config builder, override loader, tab titles, and `utils/chord.lua` (chord.wz plus this config's chord helpers).
+- **`overrides/`** - **User customization layer.** Every `overrides/*.lua` file is loaded by `utils/overrides.lua`, in name order, before any plugin. Each returns any of `spec`, `log`, `opts`, `plugins`, `mappings` and `config`; see `overrides/README.md`.
 
 > [!IMPORTANT]
 > Never modify core files for personal tweaks. Use the `overrides/` directory
@@ -229,10 +228,11 @@ This is a modular WezTerm configuration written in Lua. The main pieces are:
 
 #### Key conventions
 
+- **Plugins load as `require "<name>.api"`.** jetpack puts each pinned clone on `package.path`, and every plugin's `plugin/init.lua` returns its `<name>.api` module, so this loads the pinned copy. Require `utils.chord` instead of `chord.api` to get this config's chord helpers too.
 - **Modules return tables.** Config modules return a table of WezTerm options; event modules register handlers as a side effect.
 - **Opts-driven feature flags.** Every optional feature checks `Opts.X.enabled` before loading.
 - **Vim-style key notation.** All keybindings use human-readable Vim notation (e.g. `<C-S-c>` for Ctrl+Shift+C).
-- **Deep merge strategy.** `tbl.merge("force", base, overrides)` is the standard pattern for merging config tables.
+- **Deep merge strategy.** `require("utils.overrides").merge(base, ...)` deep-merges into a new table; lists are replaced whole.
 
 #### Testing changes
 
@@ -244,8 +244,8 @@ Normal loads return a plain config table. WezTerm still rejects values of the
 wrong type, but a misspelled key is not reported as an error. The strict
 `config_builder` catches it and suggests the right name. It costs about 160 ms
 per load, because every assignment rebuilds the whole config, so it only runs
-when `WEZTERM_STRICT=1` is set. Validate strictly after editing `config/` or
-`overrides/config.lua`:
+when `WEZTERM_STRICT=1` is set. Validate strictly after editing `config/` or a
+`config` function in `overrides/`:
 
 ```sh
 ! WEZTERM_STRICT=1 wezterm ls-fonts --text a 2>&1 >/dev/null | grep ERROR
@@ -258,7 +258,7 @@ WezTerm **live-reloads** the configuration whenever a file changes. To debug:
 
 1. Press `Ctrl+Shift+L` to open the **debug overlay** - this shows logs, errors, and Lua print output.
 2. Check the WezTerm error window that pops up on config parse errors.
-3. Use the logger (configured via `Opts`) to add debug output to your modules.
+3. Use the logger to add debug output to your modules. Raise the level with `log = { threshold = "DEBUG" }` in an override file.
 
 ### Improving The Documentation
 

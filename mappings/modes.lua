@@ -4,9 +4,9 @@
 
 ---@diagnostic disable-next-line: undefined-field
 local act = require("wezterm").action
-local icon = require("plugs.sigil").symbol "Modes"
-local key = require "plugs.chord" ---@class Chord
-local lantern = require "plugs.lantern" ---@class Lantern
+local icon = require("sigil.api").symbol "Modes"
+local key = require "utils.chord" ---@class Chord
+local lantern = require "lantern.api" ---@class Lantern
 
 local M = {}
 

@@ -18,7 +18,7 @@ setup.
 - [ ] `opts/`
 - [ ] `overrides/`
 - [ ] `utils/`
-- [ ] `plugs/`
+- [ ] `plugins.lua`
 - [ ] Other:
 
 ### Behavior
