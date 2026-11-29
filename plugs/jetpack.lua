@@ -1,1 +1,2 @@
-return require("wezterm").plugin.require "https://github.com/sravioli/jetpack.wz" ---@class Jetpack
+-- Loaded from jetpack's own pinned clone; wezterm.lua puts it on package.path.
+return require "jetpack.api" ---@class Jetpack
