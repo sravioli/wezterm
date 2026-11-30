@@ -3,8 +3,10 @@
 ![Configuration showcase](./imgs/showcase.png)
 
 A modular [WezTerm](https://wezfurlong.org/wezterm/) configuration written in
-Lua. It includes a responsive status bar, Vim-style modal keybindings,
-interactive pickers, and an override system for local changes.
+Lua and built from small plugins: a responsive status bar, Vim-style modal
+keybindings, interactive pickers, and an override system for local changes.
+[jetpack.wz](https://github.com/sravioli/jetpack.wz) installs the plugins and
+pins each one to a release.
 
 ## Installation
 
@@ -13,6 +15,7 @@ interactive pickers, and an override system for local changes.
 > **Requirements:**
 >
 > - [WezTerm **nightly**](https://wezfurlong.org/wezterm/installation.html)
+> - `git` on `PATH`: the first launch clones the plugins
 > - [Fira Code NerdFont](https://www.nerdfonts.com)
 > - [Monaspace Radon](https://github.com/githubnext/monaspace/releases/latest),
 >   [Monaspace Argon](https://github.com/githubnext/monaspace/releases/latest),
@@ -42,8 +45,10 @@ interactive pickers, and an override system for local changes.
     git clone https://github.com/sravioli/wezterm.git "$env:USERPROFILE/.config/wezterm"
     ~~~
 
-3. **Launch WezTerm** and press `Ctrl+Space` then `h` to enter **Help Mode** -
-   you'll see all available keybindings at a glance.
+3. **Launch WezTerm.** The first launch clones every plugin into
+   `$XDG_DATA_HOME/wezterm/jetpack` (default `~/.local/share/wezterm/jetpack`),
+   at the commits in `jetpack-lock.json`. Then press `Ctrl+Space` then `h` to
+   enter **Help Mode** and see every keybinding at a glance.
 
 > [!TIP]
 >
@@ -54,15 +59,18 @@ interactive pickers, and an override system for local changes.
 
 ### Responsive status bar
 
-https://github.com/user-attachments/assets/d8bd96f1-53d6-4fb0-9771-53ca8ecd604b
+[mosaic.wz](https://github.com/sravioli/mosaic.wz) draws the status and tab
+bars with its powerline preset. The bar adapts to the window width: each module
+has shorter forms, down to icon-only, and the layout keeps the one that shows
+the most.
 
-The status bar adapts to the available terminal width. Each element has
-fallback modes, from full detail down to icon-only, so important information can
-stay visible in narrower windows.
+- **Left:** leader indicator, `ZOOM` while a pane is zoomed, workspace,
+  Harbor session, and the active chord mode.
+- **Right:** key hints for the active mode, then cwd, hostname, clock and
+  battery.
 
-The left status shows an expand icon and `ZOOM` in a rounded segment while a
-pane is zoomed, including during modal keybindings. The segment disappears
-when the pane is unzoomed.
+Change the layout, position or preset with `plugins.mosaic` in an override
+file (see [Customization](#customization)).
 
 > [!NOTE]
 >
@@ -87,6 +95,14 @@ the searchable key help overlay.
 | `<leader>c` | Copy | Vim-style text selection |
 | `<leader>s` | Search | Pattern matching and navigation |
 | `<leader>p` | [Lantern](https://github.com/sravioli/lantern.wz) | Pickers for theme, font, GPU, window, cursor, and tab styling |
+
+Other leader bindings:
+
+| Leader combo | Action |
+|-------------|--------|
+| `<leader>o` | [Harbor](https://github.com/sravioli/harbor.wz) workspace and session picker |
+| `<leader>b` | Previous workspace |
+| `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
 
 Prompts are responsive - they paginate when the terminal is narrow.
 
@@ -152,6 +168,55 @@ Global bindings live in `mappings/default.lua`; modal tables live in
 "<M-CR>"      -->  { key = "Enter", mods = "ALT" }
 ```
 
+## Plugins
+
+`plugins.lua` is the jetpack spec: every plugin, the release range it may
+update within, and its default setup options. `jetpack-lock.json` records the
+exact commit of each one, so every machine loads the same code. Update from the
+jetpack picker (`<leader>j`); `undo` there goes back to the previous commits.
+
+| Plugin | Role |
+|--------|------|
+| [jetpack.wz](https://github.com/sravioli/jetpack.wz) | Installs, pins and updates the plugins below |
+| [warp.wz](https://github.com/sravioli/warp.wz) | Shared utilities: logging, status-bar text, paths, processes |
+| [warden.wz](https://github.com/sravioli/warden.wz) | Validates plugin options |
+| [chord.wz](https://github.com/sravioli/chord.wz) | Vim-notation keybindings and modal tables |
+| [lantern.wz](https://github.com/sravioli/lantern.wz) | Appearance pickers, persisted across restarts |
+| [harbor.wz](https://github.com/sravioli/harbor.wz) | Workspaces and saved sessions |
+| [mosaic.wz](https://github.com/sravioli/mosaic.wz) | Status and tab bars |
+| [memo.wz](https://github.com/sravioli/memo.wz) | Cache and persisted state |
+| [sigil.wz](https://github.com/sravioli/sigil.wz) | Process and file icons |
+| [stargaze.wz](https://github.com/sravioli/stargaze.wz) | Stars the plugins' GitHub repos |
+| [kanagawa](https://github.com/kanagawa-community/wezterm) | Default colorscheme |
+
+## Customization
+
+Put local changes in `overrides/*.lua`, never in tracked files, so `git pull`
+stays clean. One file can change this config's switches, any plugin's options,
+the plugin list itself, key bindings, and the final WezTerm config. See
+[`overrides/README.md`](../overrides/README.md) for the format.
+
+## Upgrading from v6
+
+v7 replaces most in-house code with plugins. If you only cloned and pulled,
+`git pull` and a restart are enough: the first launch installs the plugins.
+If you changed tracked files:
+
+- **Local edits** to `config/`, `mappings/` or `events/` will conflict. Move
+  them into an `overrides/*.lua` file: plain options in `config`, keys in
+  `mappings`, plugin options in `plugins`.
+- **Status bar:** the in-house renderer and its module definitions are gone.
+  Configure [mosaic.wz](https://github.com/sravioli/mosaic.wz) through
+  `plugins.mosaic` instead.
+- **Helpers:** `utils/class/*`, `utils/fn.lua`, `utils/gpu.lua` and the
+  in-house picker, icon, logger and keymapper modules are gone. Require the
+  plugin instead (`require "chord.api"`, `require "sigil.api"`, ...).
+- **GPU:** startup uses WezTerm's own adapter selection instead of ranking
+  adapters. To keep a specific one, pick it with `<leader>p` or set
+  `webgpu_preferred_adapter` in an override's `config` function.
+- **Logging:** set the level with `log = { threshold = "DEBUG" }` in an
+  override file. The default is `INFO`.
+
 ## Learn more
 
 | Page | Description |
@@ -163,23 +228,6 @@ Global bindings live in `mappings/default.lua`; modal tables live in
 | **[Troubleshooting](https://github.com/sravioli/wezterm/wiki/Troubleshooting)** | FAQ and common issues |
 | **[Platform Setup](https://github.com/sravioli/wezterm/wiki/Platform-Setup)** | Windows, Linux, macOS specifics |
 | **[Contributing](https://github.com/sravioli/wezterm/wiki/Contributing)** | How to contribute |
-
-### Harbor picker status hints
-
-The Harbor picker uses the short, left-aligned `Search: ` input and opts into
-`picker.hint_position = "status"`. `chord.use_harbor_status_hints()` installs the
-optional adapter before `harbor.apply_to_config(config)`; the status renderer
-uses Chord's temporary per-window bindings and normal width budget.
-`Ctrl+Shift+Alt+Left`/`Right` page the hints. Closing the picker restores
-ordinary modal/status content. The adapter does not enable the bar or alter its
-layout: hints require `opts.statusbar.enabled` and a visible tab/status bar
-with room for the `keys` module.
-
-Standalone Harbor defaults to `"top"`; use `"none"` or `picker.hints = false`
-to suppress generated hints. Explicit descriptions remain separate from
-search input, and native InputSelector replaces its description row while
-filtering. See each plugin README for adapter setup and limitations. Lantern's
-preview prototype is unchanged.
 
 ## License
 
