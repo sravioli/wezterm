@@ -2,7 +2,18 @@
 
 local Opts = require("opts").utils.config ---@class Opts.Utils.Config
 
+---Collect and merge configuration modules into a final WezTerm config object.
+---Uses the WezTerm config builder, with strict mode, when `opts.utils.config.builder` enables it.
+---
+---### Example Usage
+---~~~lua
+---local Config = require "utils.config"
+---local config = Config:add "config.appearance":add "config.font":init()
+---~~~
+---
 ---@class Configuration
+---@field public modules table[] Ordered list of configuration modules to merge.
+---@field public log     Log     Logger for the configuration utility.
 local M = {
   modules = {},
   log = require("warp.api").log.new "Config",

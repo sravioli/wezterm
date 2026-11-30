@@ -14,7 +14,6 @@ Explain why the behavior belongs in a standalone plugin, its entry in
 - [ ] `mappings/`
 - [ ] `events/`
 - [ ] `utils/`
-- [ ] `.meta/`
 - [ ] Documentation
 
 ### Migration Details
@@ -51,7 +50,7 @@ If this is potentially breaking or breaking, explain the migration path.
 
 - [ ] The plugin is listed, and set up, in `plugins.lua`.
 - [ ] Consumer files do not call `wezterm.plugin.require()` directly.
-- [ ] Related `.meta` and `opts` files were checked.
+- [ ] Related `opts` files and their annotations were checked.
 - [ ] Documentation and examples use the new plugin path.
 - [ ] Unrelated dirty files were not committed.
 
