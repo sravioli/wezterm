@@ -1,7 +1,7 @@
 local Config = {}
 
 -- Same options plugins.lua passes to mosaic.setup().
-local Opts = require("utils.overrides").plugin("mosaic", require "opts.statusbar") ---@class Opts.StatusBar
+local Opts = require("utils.overrides").plugin("mosaic", require "opts.statusbar") ---@class Mosaic.Options
 
 Config.enable_tab_bar = true
 Config.hide_tab_bar_if_only_one_tab = false
