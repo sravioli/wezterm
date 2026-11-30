@@ -24,6 +24,7 @@ return {
   { "sravioli/jetpack.wz", version = "^0.3" },
   {
     "sravioli/warp.wz",
+    version = "^1.0",
     init = function(warp)
       -- Global: reaches every logger made through warp, the plugins' too.
       warp.log.setup(overrides.merged("log", {
@@ -37,6 +38,7 @@ return {
   "sravioli/warden.wz",
   {
     "sravioli/chord.wz",
+    version = "^1.3",
     opts = opts("chord", function()
       return {
         command = {
@@ -49,6 +51,7 @@ return {
   },
   {
     "sravioli/lantern.wz",
+    version = "^2.0",
     opts = opts("lantern", function()
       return {
         default_font = require "config.font",
@@ -67,6 +70,7 @@ return {
   },
   {
     "sravioli/harbor.wz",
+    version = "^0.3",
     opts = opts("harbor", function()
       return {
         picker = { hint_position = "status" },
@@ -80,6 +84,7 @@ return {
   "sravioli/memo.wz",
   {
     "sravioli/mosaic.wz",
+    version = "^1.0",
     opts = opts("mosaic", function()
       return (require "opts.statusbar")
     end),
@@ -89,12 +94,13 @@ return {
       end
     end,
   },
-  { "sravioli/sigil.wz", opts = opts "sigil" },
+  { "sravioli/sigil.wz", version = "^1.2", opts = opts "sigil" },
   {
     "sravioli/stargaze.wz",
+    version = "^1.0",
     opts = opts("stargaze", function()
       return { unstar_on_uninstall = true }
     end),
   },
-  "kanagawa-community/wezterm",
+  { "kanagawa-community/wezterm", version = "^1.2" },
 }
