@@ -105,7 +105,7 @@ local function format_neovim(pane, title_budget)
   local cwd = cwd_url and fs.basename(cwd_url.file_path) or ""
   cwd = cwd:gsub(HOME_BASENAME, "󰋜 ")
 
-  local prefix = process_icon("nvim") .. " (" .. Icon.Folder .. " "
+  local prefix = process_icon "nvim" .. " (" .. Icon.Folder .. " "
   local suffix = ")"
   local decoration_width = str.width(prefix .. suffix)
 
