@@ -310,7 +310,7 @@ refactor(chord): simplify modifier parsing
 
 #### Scopes
 
-Scopes are freeform but should match a directory or feature area: `config`, `events`, `mappings`, `opts`, `lantern`, `chord`, `ribbon`, `sigil`, `utils`, `statusbar`, `plugins`, `renderer`, etc.
+Scopes are freeform but should match a directory or feature area: `config`, `events`, `mappings`, `opts`, `overrides`, `plugs`, `statusbar`, `utils`, or a plugin name (`chord`, `lantern`, `mosaic`, ...).
 
 #### Additional rules
 
