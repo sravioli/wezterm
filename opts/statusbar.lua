@@ -16,7 +16,7 @@ return {
   layout = {
     left = { "leader", "zoomed", "workspace", "harbor.session", "mode" },
     center = { "notice" },
-    right = { "hints", "beacon.update", { "cwd", "hostname", "clock", "battery" } },
+    right = { "hints", { "cwd", "hostname", "clock", "battery" } },
   },
 
   -- mosaic draws the tabs in the preset's style; utils/tab-title.lua supplies
@@ -28,9 +28,6 @@ return {
     content = { "progress", "title" },
     badges = true,
   },
-
-  -- beacon's update count stays plain text, outside the powerline gradient.
-  style = { raw = { "beacon.update" } },
 
   -- chord's mosaic integrations fill the preset's `mode` and `hints` slots.
   modules = { mode = "chord.mode", hints = "chord.hints" },
