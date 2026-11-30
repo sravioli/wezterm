@@ -36,33 +36,6 @@ return {
   },
   "sravioli/warden.wz",
   {
-    "sravioli/beacon.wz",
-    -- Watch every plugin installed from GitHub: its clone's tag is the
-    -- installed version. No toasts; the status bar's beacon.update shows
-    -- what can update.
-    init = function(beacon)
-      local first = true
-      for _, plugin in ipairs(require("wezterm").plugin.list()) do
-        local repository =
-          tostring(plugin.url):match "^https://github%.com/([^/]+/[^/]+)$"
-        if repository then
-          repository = repository:gsub("%.git$", "")
-          local o = overrides.plugin("beacon", {
-            repository = repository,
-            dir = plugin.plugin_dir,
-            name = (repository:match "[^/]+$"):gsub("%.wz$", ""),
-            notify = false,
-          })
-          if first then
-            first = not beacon.setup(o)
-          else
-            beacon.watch(o)
-          end
-        end
-      end
-    end,
-  },
-  {
     "sravioli/chord.wz",
     opts = opts("chord", function()
       return {

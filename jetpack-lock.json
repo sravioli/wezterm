@@ -2,7 +2,6 @@
   "version": 1,
   "plugins": {
     "kanagawa-community/wezterm": { "commit": "ed52ca67be4358c08df5499fa6289a9fa109ac6c", "ref": "main" },
-    "sravioli/beacon.wz": { "commit": "2e90b7a69f8926e1d52e66f011cb71aa111a6305", "ref": "main" },
     "sravioli/chord.wz": { "commit": "c7c4122c660b511102fda1f2ce1bc26e3ee62964", "ref": "main" },
     "sravioli/harbor.wz": { "commit": "03e7f449eb6faf0f08fb2dcae59ed736c7359117", "ref": "main" },
     "sravioli/jetpack.wz": { "commit": "7d792f9d39c598ce29cc3316cc83e2ee3d8a4f1f", "ref": "0.3.0", "prev": "d6ffc0e67bea0f463ef79cadd6442647a514b2a9", "prev_ref": "0.2.0" },
