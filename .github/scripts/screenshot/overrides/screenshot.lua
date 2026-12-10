@@ -7,6 +7,7 @@ local wezterm = require "wezterm" ---@class Wezterm
 local repo = assert(os.getenv "SHOT_REPO", "SHOT_REPO is not set")
 local scene = assert(os.getenv "SHOT_SCENE", "SHOT_SCENE is not set")
 local tmp = assert(os.getenv "SHOT_TMP", "SHOT_TMP is not set")
+local projects = assert(os.getenv "SHOT_PROJECTS", "SHOT_PROJECTS is not set")
 -- Bar-only scenes, as mosaic.wz shoots its presets: an undecorated window of
 -- the bar plus one row, which the script crops to the bar.
 local bar_only = scene:match "^mode_" ~= nil or scene == "responsive"
@@ -58,11 +59,6 @@ end
 
 ---@type Override
 return {
-  spec = {
-    -- It would star the plugins' repositories from the shot.
-    -- selene: allow(mixed_table)
-    { "sravioli/stargaze.wz", enabled = false },
-  },
   opts = {
     events = {
       format_window_title = { enabled = false },
@@ -72,6 +68,8 @@ return {
   plugins = {
     -- The config_dir is this folder: point jetpack at the real lockfile.
     jetpack = { lockfile = repo .. "/jetpack-lock.json", auto_check = false },
+    -- Kept on, so jetpack does not list its clone as unused, but starring nothing.
+    stargaze = { dry_run = true, state_file = tmp .. "/stargaze.json" },
     kanagawa = { scheme = os.getenv "SHOT_KANAGAWA" or "wave" },
     -- A fresh state file: no saved theme, font or GPU picks.
     lantern = { persistence = { path = tmp .. "/lantern-state.json" } },
@@ -80,7 +78,7 @@ return {
       sessions = { dir = tmp .. "/sessions" },
       sources = {
         zoxide = { enabled = false },
-        projects = { roots = { tmp .. "/projects" } },
+        projects = { roots = { projects } },
         dirs = { paths = { "/usr/share", "/usr/lib", "/etc" } },
       },
     },

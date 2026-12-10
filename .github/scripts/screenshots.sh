@@ -54,8 +54,13 @@ kanagawa_compile() { # [theme]; none: unset, as your normal session runs
   fi || echo "kanagawa: compile failed${1:+ for $1}" >&2
 }
 # Leave Neovim's compiled colorscheme as your normal session builds it.
-trap 'rm -rf "$SHOT_TMP"; kanagawa_compile' EXIT
-mkdir -p "$SHOT_TMP"/sessions "$SHOT_TMP"/projects/{api,website,dotfiles}/.git # demo projects for harbor
+# Demo projects for harbor in ~/projects, which harbor shows as such, when that
+# folder is free; else in the temporary folder, with its long path in the shot.
+SHOT_PROJECTS=$SHOT_TMP/projects
+[ -e "$HOME/projects" ] || SHOT_PROJECTS=$HOME/projects
+export SHOT_PROJECTS
+trap 'rm -rf "$SHOT_TMP"; [ "$SHOT_PROJECTS" = "$HOME/projects" ] && rm -rf "$SHOT_PROJECTS"; kanagawa_compile' EXIT
+mkdir -p "$SHOT_TMP"/sessions "$SHOT_PROJECTS"/{api,website,dotfiles}/.git
 
 shoot() { # scene kanagawa-scheme file-name
   local dir="$repo/.github/assets/$1" cols=${SHOT_COLS:-} bar='' tmp w h ok=''
