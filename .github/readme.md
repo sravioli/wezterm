@@ -1,6 +1,9 @@
 # sravioli/wezterm
 
-![Configuration showcase](./imgs/showcase.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/showcase/light.png">
+  <img alt="Configuration showcase" src="./assets/showcase/dark.png">
+</picture>
 
 A modular [WezTerm](https://wezfurlong.org/wezterm/) configuration written in
 Lua and built from small plugins: a responsive status bar, Vim-style modal
@@ -74,13 +77,19 @@ file (see [Customization](#customization)).
 
 > [!NOTE]
 >
-> Compare to the stock WezTerm status bar:
+> Compare to WezTerm's own tab bar, with no status bar:
 >
-> ![Stock status bar](./imgs/showcase-stock-statusbar.png)
+> <picture>
+>   <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
+>   <img alt="Stock WezTerm tab bar" src="./assets/stock/dark.png">
+> </picture>
 
 ### Modal modes with guided prompts
 
-![Help mode](./imgs/showcase-mode-help.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_help/light.png">
+  <img alt="Help mode" src="./assets/mode_help/dark.png">
+</picture>
 
 Six modal tables provide inline key hints through
 [chord.wz](https://github.com/sravioli/chord.wz). The leader key is
@@ -104,17 +113,53 @@ Other leader bindings:
 | `<leader>b` | Previous workspace |
 | `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
 
+<details>
+<summary>See the command, Harbor and jetpack pickers</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/command/light.png">
+  <img alt="Command picker" src="./assets/command/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/harbor/light.png">
+  <img alt="Harbor picker" src="./assets/harbor/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/jetpack/light.png">
+  <img alt="jetpack picker" src="./assets/jetpack/dark.png">
+</picture>
+
+</details>
+
 Prompts are responsive - they paginate when the terminal is narrow.
 
 <details>
 <summary>See all mode screenshots</summary>
 
-![Window mode](./imgs/showcase-mode-window.png)
-![Search mode](./imgs/showcase-mode-search.png)
-![Copy mode](./imgs/showcase-mode-copy.png)
-![Font mode](./imgs/showcase-mode-font.png)
-![Pick mode](./imgs/showcase-mode-pick.png)
-![Responsive prompts](./imgs/showcase-modal-responsiveness.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_window/light.png">
+  <img alt="Window mode" src="./assets/mode_window/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_search/light.png">
+  <img alt="Search mode" src="./assets/mode_search/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_copy/light.png">
+  <img alt="Copy mode" src="./assets/mode_copy/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_font/light.png">
+  <img alt="Font mode" src="./assets/mode_font/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_lantern/light.png">
+  <img alt="Lantern mode" src="./assets/mode_lantern/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/responsive/light.png">
+  <img alt="Responsive prompts" src="./assets/responsive/dark.png">
+</picture>
 
 </details>
 
@@ -146,10 +191,22 @@ To keep an explicit adapter, select it in the GPU picker or set
 <details>
 <summary>See picker screenshots</summary>
 
-![Colorscheme picker](./imgs/showcase-picker-colorscheme.png)
-![Font picker](./imgs/showcase-picker-font.png)
-![Font size picker](./imgs/showcase-picker-font-size.png)
-![Font leading picker](./imgs/showcase-picker-font-leading.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_colorscheme/light.png">
+  <img alt="Colorscheme picker" src="./assets/picker_colorscheme/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_font/light.png">
+  <img alt="Font picker" src="./assets/picker_font/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_font_size/light.png">
+  <img alt="Font size picker" src="./assets/picker_font_size/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_font_leading/light.png">
+  <img alt="Font leading picker" src="./assets/picker_font_leading/dark.png">
+</picture>
 
 </details>
 
