@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Screenshot this config's features, dark (kanagawa-wave) and light
+# (kanagawa-lotus): .github/assets/<scene>/{dark,light}.png. Each shot runs the
+# real wezterm.lua through .github/scripts/screenshot/, whose override keeps
+# your overrides/, saved picks, projects and sessions out of the picture.
+#
+# Needs KDE Plasma (spectacle), ImageMagick (magick), Neovim and wezterm;
+# oxipng is used when installed. Run it from a session you leave alone: each
+# shot opens a window that must keep the focus until it is captured.
+#
+#   .github/scripts/screenshots.sh                       # every scene
+#   .github/scripts/screenshots.sh mode_window harbor    # only these
+#
+# Scenes: showcase stock responsive mode_help mode_window mode_font mode_copy
+# mode_search mode_lantern command harbor jetpack picker_colorscheme
+# picker_font picker_font_size picker_font_leading
+#
+# Status bar scenes (responsive, mode_*) are taken like mosaic.wz takes its
+# presets: an undecorated window of the bar plus one row, captured at its real
+# pixel size and cropped to the bar. They keep the config's own font size.
+#
+# Neovim runs with your own config, themed through $KANAGAWA_THEME (wave for the
+# dark shots, lotus for the light ones): kanagawa is recompiled before each
+# batch, and once more at the end for your normal setup. $NVIM_SCREENSHOT tells
+# your Neovim config to leave out its notifications, LSP progress and lenses.
+#
+# The mode bars span the whole screen, for room for every hint; responsive
+# stays narrow to show the bar fitting.
+#
+# Settings (environment): SHOT_COLS (120; 140 for the mode bars before they
+# widen to the screen, 100 for responsive), SHOT_ROWS (36), SHOT_DELAY (seconds to
+# wait for the window, default 6).
+set -euo pipefail
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+delay=${SHOT_DELAY:-6}
+all=(showcase stock responsive mode_help mode_window mode_font mode_copy mode_search
+  mode_lantern command harbor jetpack picker_colorscheme picker_font picker_font_size
+  picker_font_leading)
+scenes=("${@:-${all[@]}}")
+
+for tool in wezterm spectacle magick nvim; do
+  command -v "$tool" >/dev/null || { echo "missing: $tool" >&2; exit 1; }
+done
+
+export SHOT_REPO="$repo"
+SHOT_TMP=$(mktemp -d)
+export SHOT_TMP
+kanagawa_compile() { # [theme]; none: unset, as your normal session runs
+  if [ -n "${1:-}" ]; then
+    KANAGAWA_THEME=$1 nvim --headless +KanagawaCompile +qa >/dev/null 2>&1
+  else
+    env -u KANAGAWA_THEME nvim --headless +KanagawaCompile +qa >/dev/null 2>&1
+  fi || echo "kanagawa: compile failed${1:+ for $1}" >&2
+}
+# Leave Neovim's compiled colorscheme as your normal session builds it.
+trap 'rm -rf "$SHOT_TMP"; kanagawa_compile' EXIT
+mkdir -p "$SHOT_TMP"/sessions "$SHOT_TMP"/projects/{api,website,dotfiles}/.git # demo projects for harbor
+
+shoot() { # scene kanagawa-scheme file-name
+  local dir="$repo/.github/assets/$1" cols=${SHOT_COLS:-} bar='' tmp w h ok=''
+  case "$1" in
+    responsive) cols=${cols:-100} bar=1 ;;
+    mode_*) cols=${cols:-140} bar=1 ;;
+  esac
+  mkdir -p "$dir"
+  tmp=$(mktemp --suffix=.png)
+  for attempt in 1 2 3; do
+    SHOT_SCENE=$1 SHOT_KANAGAWA=$2 KANAGAWA_THEME=$2 SHOT_COLS=$cols \
+      wezterm --config-file "$repo/.github/scripts/screenshot/wezterm.lua" start --always-new-process &
+    local pid=$!
+    sleep "$delay"
+    spectacle --activewindow --background --nonotify --output "$tmp"
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    [ -n "$bar" ] || { ok=1; break; }
+    # A bar window is the bar plus one row: a wide strip. Anything taller is
+    # some other window that had the focus (KDE may refuse it to the new one).
+    read -r w h <<<"$(magick identify -format '%w %h' "$tmp")"
+    if [ $((h * 20)) -lt "$w" ]; then
+      ok=1
+      break
+    fi
+    echo "$1/$3: wrong window captured (attempt $attempt), retrying" >&2
+  done
+  if [ -z "$ok" ]; then
+    rm -f "$tmp"
+    echo "$1/$3: never got the focus; click away and rerun" >&2
+    exit 1
+  fi
+  if [ -n "$bar" ]; then
+    # The bar sits at the bottom of the window: keep the bottom half.
+    magick "$tmp" -gravity South -crop 100%x50%+0+0 +repage "$dir/$3.png"
+    rm -f "$tmp"
+  else
+    mv "$tmp" "$dir/$3.png"
+  fi
+  if command -v oxipng >/dev/null; then oxipng -q -o4 --strip all "$dir/$3.png"; fi
+  echo "$dir/$3.png"
+}
+
+# One theme at a time, so kanagawa is compiled once per theme.
+for pair in wave:dark lotus:light; do
+  kanagawa_compile "${pair%%:*}"
+  for scene in "${scenes[@]}"; do
+    shoot "$scene" "${pair%%:*}" "${pair##*:}"
+  done
+done
