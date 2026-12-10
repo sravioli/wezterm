@@ -11,11 +11,11 @@
 #   .github/scripts/screenshots.sh                       # every scene
 #   .github/scripts/screenshots.sh mode_window harbor    # only these
 #
-# Scenes: showcase stock responsive mode_help mode_window mode_font mode_copy
-# mode_search mode_lantern command harbor jetpack picker_colorscheme
+# Scenes: showcase stock widths responsive mode_help mode_window mode_font
+# mode_copy mode_search mode_lantern command harbor jetpack picker_colorscheme
 # picker_font picker_font_size picker_font_leading
 #
-# Status bar scenes (responsive, mode_*) are taken like mosaic.wz takes its
+# Status bar scenes (widths, responsive, mode_*) are taken like mosaic.wz takes its
 # presets: an undecorated window of the bar plus one row, captured at its real
 # pixel size and cropped to the bar. They keep the config's own font size.
 #
@@ -25,7 +25,8 @@
 # your Neovim config to leave out its notifications, LSP progress and lenses.
 #
 # The mode bars span the whole screen, for room for every hint; responsive
-# stays narrow to show the bar fitting.
+# stays narrow to show the hints paging. widths is the normal bar at several
+# widths, stacked: each module drops to a shorter form as the window narrows.
 #
 # Settings (environment): SHOT_COLS (120; 140 for the mode bars before they
 # widen to the screen, 100 for responsive), SHOT_ROWS (36), SHOT_DELAY (seconds to
@@ -34,7 +35,7 @@ set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 delay=${SHOT_DELAY:-6}
-all=(showcase stock responsive mode_help mode_window mode_font mode_copy mode_search
+all=(showcase stock widths responsive mode_help mode_window mode_font mode_copy mode_search
   mode_lantern command harbor jetpack picker_colorscheme picker_font picker_font_size
   picker_font_leading)
 scenes=("${@:-${all[@]}}")
@@ -66,6 +67,7 @@ shoot() { # scene kanagawa-scheme file-name
   local dir="$repo/.github/assets/$1" cols=${SHOT_COLS:-} bar='' tmp w h ok=''
   case "$1" in
     responsive) cols=${cols:-100} bar=1 ;;
+    widths) bar=1 ;;
     mode_*) cols=${cols:-140} bar=1 ;;
   esac
   mkdir -p "$dir"
@@ -82,7 +84,7 @@ shoot() { # scene kanagawa-scheme file-name
     # A bar window is the bar plus one row: a wide strip. Anything taller is
     # some other window that had the focus (KDE may refuse it to the new one).
     read -r w h <<<"$(magick identify -format '%w %h' "$tmp")"
-    if [ $((h * 20)) -lt "$w" ]; then
+    if [ $((h * 8)) -lt "$w" ]; then
       ok=1
       break
     fi
@@ -104,10 +106,28 @@ shoot() { # scene kanagawa-scheme file-name
   echo "$dir/$3.png"
 }
 
+shoot_widths() { # kanagawa-scheme file-name: the normal bar at several widths
+  local dir="$repo/.github/assets/widths" parts=() c
+  for c in 160 110 80 55; do
+    SHOT_COLS=$c shoot widths "$1" "$2-$c" >/dev/null
+    parts+=("$dir/$2-$c.png")
+  done
+  # Left-aligned, transparent where a strip is shorter, a gap between strips.
+  magick "${parts[@]}" -bordercolor none -border 0x8 -background none -gravity West \
+    -append "$dir/$2.png"
+  rm -f "${parts[@]}"
+  if command -v oxipng >/dev/null; then oxipng -q -o4 --strip all "$dir/$2.png"; fi
+  echo "$dir/$2.png"
+}
+
 # One theme at a time, so kanagawa is compiled once per theme.
 for pair in wave:dark lotus:light; do
   kanagawa_compile "${pair%%:*}"
   for scene in "${scenes[@]}"; do
-    shoot "$scene" "${pair%%:*}" "${pair##*:}"
+    if [ "$scene" = widths ]; then
+      shoot_widths "${pair%%:*}" "${pair##*:}"
+    else
+      shoot "$scene" "${pair%%:*}" "${pair##*:}"
+    fi
   done
 done
