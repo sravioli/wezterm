@@ -157,6 +157,10 @@ register_commands()
 
 function chord.apply(config)
   chord.command.apply(config, with_theme(config))
+  chord.overlay.apply(config, with_theme(config))
+  -- `?` is a shifted key, which WezTerm may report with SHIFT: bind that too,
+  -- undescribed so the leader hints list it once.
+  chord.overlay.apply(config, with_theme(config, { key = "<leader><S-?>", desc = "" }))
   palette_config = config
   leader_hints = nil
   report_conflicts(config)
