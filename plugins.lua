@@ -35,7 +35,7 @@ return {
       warp.ribbon.setup(overrides.plugin "ribbon")
     end,
   },
-  "sravioli/warden.wz",
+  { "sravioli/warden.wz", version = "^1.1" },
   {
     "sravioli/chord.wz",
     version = "^1.3",
@@ -81,7 +81,7 @@ return {
       harbor.apply_to_config(c)
     end,
   },
-  "sravioli/memo.wz",
+  { "sravioli/memo.wz", version = "^0.2" },
   {
     "sravioli/mosaic.wz",
     version = "^1.0",
