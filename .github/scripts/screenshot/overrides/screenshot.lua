@@ -10,13 +10,14 @@ local tmp = assert(os.getenv "SHOT_TMP", "SHOT_TMP is not set")
 local projects = assert(os.getenv "SHOT_PROJECTS", "SHOT_PROJECTS is not set")
 -- Bar-only scenes, as mosaic.wz shoots its presets: an undecorated window of
 -- the bar plus one row, which the script crops to the bar.
-local bar_only = scene:match "^mode_" ~= nil or scene == "responsive"
+local bar_only = scene:match "^mode_" ~= nil or scene == "responsive" or scene == "widths"
 
 -- scene -> the binding that opens it: { key table or nil for the leader, key }.
 -- The shots use the config's own bindings, so they show what a user gets.
 local SCENES = {
   showcase = false,
   stock = false,
+  widths = false,
   responsive = { nil, "w" },
   mode_help = { nil, "h" },
   mode_window = { nil, "w" },
