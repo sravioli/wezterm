@@ -8,6 +8,7 @@ local key = require "utils.chord" ---@class Chord
 local modes = require "mappings.modes"
 
 -- selene: allow(incorrect_standard_library_use)
+---@diagnostic disable-next-line: deprecated
 local tunpack = unpack or table.unpack
 
 local Config = {}
