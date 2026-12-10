@@ -5,9 +5,9 @@
   <img alt="Configuration showcase" src="./assets/showcase/dark.png">
 </picture>
 
-A modular [WezTerm](https://wezfurlong.org/wezterm/) configuration written in
-Lua and built from small plugins: a responsive status bar, Vim-style modal
-keybindings, interactive pickers, and an override system for local changes.
+A modular [WezTerm](https://wezfurlong.org/wezterm/) configuration built from
+small plugins: a responsive status bar, Vim-style modal keybindings,
+interactive pickers, and an override system for local changes.
 [jetpack.wz](https://github.com/sravioli/jetpack.wz) installs the plugins and
 pins each one to a release.
 
@@ -63,9 +63,21 @@ pins each one to a release.
 ### Responsive status bar
 
 [mosaic.wz](https://github.com/sravioli/mosaic.wz) draws the status and tab
-bars with its powerline preset. The bar adapts to the window width: each module
-has shorter forms, down to icon-only, and the layout keeps the one that shows
-the most.
+bars with its powerline preset. The bar fits the window: as it narrows, each
+module gives up detail before the bar gives up a module. Here is the same bar at
+160, 110, 80 and 55 columns:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/widths/light.png">
+  <img alt="The status bar at four window widths" src="./assets/widths/dark.png">
+</picture>
+
+The clock drops the weekday, then the date. At 80 columns the cwd shrinks to
+its icon; at 55 the hostname does too, and the clock and battery make room.
+Each module tries its full form, then its shorter variants, its text alone, its
+icon alone and a truncated text, and hides only when it is allowed to. The
+layout keeps the combination that shows the most. In a mode, the cwd and
+hostname step aside for the mode's key hints.
 
 - **Left:** leader indicator, `ZOOM` while a pane is zoomed, workspace,
   Harbor session, and the active chord mode.
@@ -75,14 +87,12 @@ the most.
 Change the layout, position or preset with `plugins.mosaic` in an override
 file (see [Customization](#customization)).
 
-> [!NOTE]
->
-> Compare to WezTerm's own tab bar, with no status bar:
->
-> <picture>
->   <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
->   <img alt="Stock WezTerm tab bar" src="./assets/stock/dark.png">
-> </picture>
+WezTerm's own tab bar, for comparison, has no status at all:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
+  <img alt="Stock WezTerm tab bar" src="./assets/stock/dark.png">
+</picture>
 
 ### Modal modes with guided prompts
 
@@ -93,12 +103,12 @@ file (see [Customization](#customization)).
 
 Six modal tables provide inline key hints through
 [chord.wz](https://github.com/sravioli/chord.wz). The leader key is
-`<C-Space>`. Use `<leader><Space>` for the command picker and `<leader>?` for
-the searchable key help overlay.
+`<C-Space>`. Use `<leader><Space>` to search every command and key binding,
+and `<leader>?` for the key help overlay, grouped by mode.
 
 | Leader combo | Mode | Description |
 |-------------|------|-------------|
-| `<leader>h` | Help | Reference overlay of all bindings |
+| `<leader>h` | Help | Hints for the global bindings, for one key |
 | `<leader>w` | Window | Pane splits, navigation, resize |
 | `<leader>f` | Font | Adjust font size interactively |
 | `<leader>c` | Copy | Vim-style text selection |
@@ -131,7 +141,13 @@ Other leader bindings:
 
 </details>
 
-Prompts are responsive - they paginate when the terminal is narrow.
+The hints paginate when they do not fit. Window mode in a 100-column window
+shows page 1 of 5:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/responsive/light.png">
+  <img alt="Window mode hints in a narrow window, page 1 of 5" src="./assets/responsive/dark.png">
+</picture>
 
 <details>
 <summary>See all mode screenshots</summary>
@@ -156,10 +172,6 @@ Prompts are responsive - they paginate when the terminal is narrow.
   <source media="(prefers-color-scheme: light)" srcset="./assets/mode_lantern/light.png">
   <img alt="Lantern mode" src="./assets/mode_lantern/dark.png">
 </picture>
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="./assets/responsive/light.png">
-  <img alt="Responsive prompts" src="./assets/responsive/dark.png">
-</picture>
 
 </details>
 
@@ -169,7 +181,7 @@ Built-in pickers wrap WezTerm's `InputSelector` through
 [lantern.wz](https://github.com/sravioli/lantern.wz):
 
 1. **Colorscheme** - nearly 30 themes with inline palette preview
-2. **Font** - 19 NerdFont families
+2. **Font** - 18 font families
 3. **Font size** - Preset sizes
 4. **Font leading** - Line spacing presets
 5. **GPU** - Adapter selection from `wezterm.gui.enumerate_gpus()`
@@ -257,7 +269,19 @@ the plugin list itself, key bindings, and the final WezTerm config. See
 
 v7 replaces most in-house code with plugins. If you only cloned and pulled,
 `git pull` and a restart are enough: the first launch installs the plugins.
-If you changed tracked files:
+
+If you changed tracked files, the migration script moves you over. It copies
+the config folder to `wezterm.v6-backup`, saves your changes as
+`overrides/v6-changes.patch` and lists them in `overrides/v6.lua` with where
+each one goes, then moves the checkout to v7, asking before it discards
+anything. It does not translate the changes: port them from `overrides/v6.lua`.
+
+```sh
+git -C ~/.config/wezterm fetch origin
+bash <(git -C ~/.config/wezterm show origin/main:.github/scripts/migrate-v6.sh)
+```
+
+On Windows, run it from Git Bash. Where things moved:
 
 - **Local edits** to `config/`, `mappings/` or `events/` will conflict. Move
   them into an `overrides/*.lua` file: plain options in `config`, keys in
@@ -294,7 +318,11 @@ If you changed tracked files:
 ## Thanks
 
 - [@Wez](https://www.github.com/wez) for the awesome terminal.
-- [@aperezdc](https://github.com/aperezdc/) for [lua-wcwidth](https://github.com/aperezdc/lua-wcwidth).
-- [@KevinSilvester](https://github.com/KevinSilvester) for the GPU adapter auto picker.
 - [@twilsoft](https://github.com/twilsoft) for inspiring the modal prompts with [wezmode](https://github.com/twilsoft/wezmode).
-- [@akthe-at](https://github.com/akthe-at) for contributions to the project.
+- [@KevinSilvester](https://github.com/KevinSilvester) for the GPU adapter auto picker that v6 used.
+
+And everyone who contributed to this config:
+
+<a href="https://github.com/sravioli/wezterm/graphs/contributors">
+  <img alt="Contributors" src="https://contrib.rocks/image?repo=sravioli/wezterm">
+</a>
