@@ -50,8 +50,8 @@ pins each one to a release.
 
 3. **Launch WezTerm.** The first launch clones every plugin into
    `$XDG_DATA_HOME/wezterm/jetpack` (default `~/.local/share/wezterm/jetpack`),
-   at the commits in `jetpack-lock.json`. Then press `Ctrl+Space` then `h` to
-   enter **Help Mode** and see every keybinding at a glance.
+   at the commits in `jetpack-lock.json`. Then press `Ctrl+Space` then `?` to
+   see every keybinding, grouped by mode.
 
 > [!TIP]
 >
@@ -87,18 +87,19 @@ hostname step aside for the mode's key hints.
 Change the layout, position or preset with `plugins.mosaic` in an override
 file (see [Customization](#customization)).
 
-WezTerm's own tab bar, for comparison, has no status at all:
+WezTerm's own tab bar at 160 columns, with the same two tabs, for comparison:
+plain titles, no status, and nothing that adapts to the width.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
-  <img alt="Stock WezTerm tab bar" src="./assets/stock/dark.png">
+  <img alt="Stock WezTerm tab bar at 160 columns" src="./assets/stock/dark.png">
 </picture>
 
 ### Modal modes with guided prompts
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_help/light.png">
-  <img alt="Help mode" src="./assets/mode_help/dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_leader/light.png">
+  <img alt="Leader hints: every leader binding while the leader is held" src="./assets/mode_leader/dark.png">
 </picture>
 
 Six modal tables provide inline key hints through
@@ -122,6 +123,10 @@ Other leader bindings:
 | `<leader>o` | [Harbor](https://github.com/sravioli/harbor.wz) workspace and session picker |
 | `<leader>b` | Previous workspace |
 | `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
+
+While the leader is held, the bar lists every leader binding, as above: modes
+first as mnemonics, then the other bindings with as much of their description
+as fits.
 
 <details>
 <summary>See the command, Harbor and jetpack pickers</summary>
@@ -150,27 +155,35 @@ shows page 1 of 5:
 </picture>
 
 <details>
-<summary>See all mode screenshots</summary>
+<summary>See the hints of every mode</summary>
 
 <picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_help/light.png">
+  <img alt="Help mode hints, pages 1 and 2" src="./assets/mode_help/dark.png">
+</picture>
+<picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/mode_window/light.png">
-  <img alt="Window mode" src="./assets/mode_window/dark.png">
+  <img alt="Window mode hints" src="./assets/mode_window/dark.png">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/mode_search/light.png">
-  <img alt="Search mode" src="./assets/mode_search/dark.png">
+  <img alt="Search mode hints" src="./assets/mode_search/dark.png">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/mode_copy/light.png">
-  <img alt="Copy mode" src="./assets/mode_copy/dark.png">
+  <img alt="Copy mode hints" src="./assets/mode_copy/dark.png">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/mode_font/light.png">
-  <img alt="Font mode" src="./assets/mode_font/dark.png">
+  <img alt="Font mode hints" src="./assets/mode_font/dark.png">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/mode_lantern/light.png">
-  <img alt="Lantern mode" src="./assets/mode_lantern/dark.png">
+  <img alt="Lantern mode hints" src="./assets/mode_lantern/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_harbor/light.png">
+  <img alt="Harbor picker hints" src="./assets/mode_harbor/dark.png">
 </picture>
 
 </details>
