@@ -1,6 +1,6 @@
 ---@module "utils.chord"
 ---@author sravioli
----@license GNU-GPLv3
+---@license GNU-GPLv2
 
 local wt = require "wezterm" ---@class Wezterm
 local act = wt.action

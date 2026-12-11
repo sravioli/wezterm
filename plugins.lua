@@ -1,6 +1,6 @@
 ---@module "plugins"
 ---@author sravioli
----@license GNU-GPLv3
+---@license GNU-GPLv2
 
 -- The plugins jetpack pins, and how each is set up. jetpack runs, in this
 -- order, every `opts` through the plugin's `setup` (or `init`) inside
