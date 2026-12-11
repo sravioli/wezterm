@@ -1,6 +1,6 @@
 ---@module "mappings.modes"
 ---@author sravioli
----@license GNU-GPLv3
+---@license GNU-GPLv2
 
 ---@diagnostic disable-next-line: undefined-field
 local act = require("wezterm").action
