@@ -10,7 +10,12 @@ local tmp = assert(os.getenv "SHOT_TMP", "SHOT_TMP is not set")
 local projects = assert(os.getenv "SHOT_PROJECTS", "SHOT_PROJECTS is not set")
 -- Bar-only scenes, as mosaic.wz shoots its presets: an undecorated window of
 -- the bar plus one row, which the script crops to the bar.
-local bar_only = scene:match "^mode_" ~= nil or scene == "responsive" or scene == "widths"
+local bar_only = scene:match "^mode_" ~= nil
+  or scene == "responsive"
+  or scene == "widths"
+  or scene == "stock"
+-- Hint page to show in a mode_* scene.
+local page = tonumber(os.getenv "SHOT_PAGE") or 1
 
 -- scene -> the binding that opens it: { key table or nil for the leader, key }.
 -- The shots use the config's own bindings, so they show what a user gets.
@@ -19,6 +24,8 @@ local SCENES = {
   stock = false,
   widths = false,
   responsive = { nil, "w" },
+  mode_leader = false, -- the script holds the leader key itself
+  mode_harbor = { nil, "o" },
   mode_help = { nil, "h" },
   mode_window = { nil, "w" },
   mode_font = { nil, "f" },
@@ -93,10 +100,9 @@ return {
     if bar_only then
       config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
     end
-    if scene == "stock" then
-      -- WezTerm's own tab bar, for the comparison with mosaic.
-      config.use_fancy_tab_bar = true
-      config.tab_bar_at_bottom = false
+    if scene == "mode_leader" then
+      -- The script presses the leader once; keep it held until the capture.
+      config.leader.timeout_milliseconds = 60000
     end
 
     local binding = SCENES[scene] and bound(config, SCENES[scene][1], SCENES[scene][2])
@@ -125,6 +131,15 @@ return {
         gui:focus()
         if binding then
           gui:perform_action(binding, pane)
+        end
+        if page > 1 then
+          -- Once the bar has drawn the hints, page forward to this shot's page.
+          wezterm.time.call_after(1, function()
+            local chord = require "chord.api"
+            for _ = 2, page do
+              gui:perform_action(chord.hint_action(nil, 1), gui:active_pane())
+            end
+          end)
         end
       end)
     end)

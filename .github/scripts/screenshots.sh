@@ -11,11 +11,11 @@
 #   .github/scripts/screenshots.sh                       # every scene
 #   .github/scripts/screenshots.sh mode_window harbor    # only these
 #
-# Scenes: showcase stock widths responsive mode_help mode_window mode_font
-# mode_copy mode_search mode_lantern command harbor jetpack picker_colorscheme
-# picker_font picker_font_size picker_font_leading
+# Scenes: showcase stock widths responsive mode_leader mode_help mode_window
+# mode_font mode_copy mode_search mode_lantern mode_harbor command harbor jetpack
+# picker_colorscheme picker_font picker_font_size picker_font_leading
 #
-# Status bar scenes (widths, responsive, mode_*) are taken like mosaic.wz takes its
+# Status bar scenes (stock, widths, responsive, mode_*) are taken like mosaic.wz takes its
 # presets: an undecorated window of the bar plus one row, captured at its real
 # pixel size and cropped to the bar. They keep the config's own font size.
 #
@@ -24,9 +24,13 @@
 # batch, and once more at the end for your normal setup. $NVIM_SCREENSHOT tells
 # your Neovim config to leave out its notifications, LSP progress and lenses.
 #
-# The mode bars span the whole screen, for room for every hint; responsive
-# stays narrow to show the hints paging. widths is the normal bar at several
-# widths, stacked: each module drops to a shorter form as the window narrows.
+# The mode bars span the whole screen, for room for the hints. They show the
+# first page of hints; mode_help also shows its second page, stacked below, to
+# show the paging. mode_leader holds Ctrl+Space through a virtual keyboard (python-evdev
+# and write access to /dev/uinput): no WezTerm action turns the leader on.
+# responsive stays narrow to show the hints paging. widths is the normal bar at
+# several widths, stacked: each module drops to a shorter form as the window
+# narrows. stock is WezTerm's own tab bar, at the widest of those widths.
 #
 # Settings (environment): SHOT_COLS (120; 140 for the mode bars before they
 # widen to the screen, 100 for responsive), SHOT_ROWS (36), SHOT_DELAY (seconds to
@@ -35,9 +39,9 @@ set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 delay=${SHOT_DELAY:-6}
-all=(showcase stock widths responsive mode_help mode_window mode_font mode_copy mode_search
-  mode_lantern command harbor jetpack picker_colorscheme picker_font picker_font_size
-  picker_font_leading)
+all=(showcase stock widths responsive mode_leader mode_help mode_window mode_font mode_copy
+  mode_search mode_lantern mode_harbor command harbor jetpack picker_colorscheme picker_font
+  picker_font_size picker_font_leading)
 scenes=("${@:-${all[@]}}")
 
 for tool in wezterm spectacle magick nvim; do
@@ -63,9 +67,26 @@ export SHOT_PROJECTS
 trap 'rm -rf "$SHOT_TMP"; [ "$SHOT_PROJECTS" = "$HOME/projects" ] && rm -rf "$SHOT_PROJECTS"; kanagawa_compile' EXIT
 mkdir -p "$SHOT_TMP"/sessions "$SHOT_PROJECTS"/{api,website,dotfiles}/.git
 
+press_leader() { # Ctrl+Space from a virtual keyboard, to the focused window
+  python3 -I - <<'PY'
+import time
+from evdev import UInput, ecodes as e
+ui = UInput({e.EV_KEY: [e.KEY_LEFTCTRL, e.KEY_SPACE]}, name="screenshots-leader")
+time.sleep(1)  # let the compositor pick the new device up
+for code, value in ((e.KEY_LEFTCTRL, 1), (e.KEY_SPACE, 1), (e.KEY_SPACE, 0), (e.KEY_LEFTCTRL, 0)):
+    ui.write(e.EV_KEY, code, value)
+    ui.syn()
+    time.sleep(0.05)
+time.sleep(0.5)
+ui.close()
+PY
+  sleep 1 # the bar redraws with the leader hints
+}
+
 shoot() { # scene kanagawa-scheme file-name
   local dir="$repo/.github/assets/$1" cols=${SHOT_COLS:-} bar='' tmp w h ok=''
   case "$1" in
+    stock) cols=${cols:-160} bar=1 ;;
     responsive) cols=${cols:-100} bar=1 ;;
     widths) bar=1 ;;
     mode_*) cols=${cols:-140} bar=1 ;;
@@ -77,6 +98,7 @@ shoot() { # scene kanagawa-scheme file-name
       wezterm --config-file "$repo/.github/scripts/screenshot/wezterm.lua" start --always-new-process &
     local pid=$!
     sleep "$delay"
+    [ "$1" != mode_leader ] || press_leader
     spectacle --activewindow --background --nonotify --output "$tmp"
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
@@ -120,12 +142,27 @@ shoot_widths() { # kanagawa-scheme file-name: the normal bar at several widths
   echo "$dir/$2.png"
 }
 
+shoot_pages() { # scene kanagawa-scheme file-name: hint pages 1 and 2, stacked
+  local dir="$repo/.github/assets/$1" parts=() p
+  for p in 1 2; do
+    SHOT_PAGE=$p shoot "$1" "$2" "$3-$p" >/dev/null
+    parts+=("$dir/$3-$p.png")
+  done
+  magick "${parts[@]}" -bordercolor none -border 0x8 -background none -gravity West \
+    -append "$dir/$3.png"
+  rm -f "${parts[@]}"
+  if command -v oxipng >/dev/null; then oxipng -q -o4 --strip all "$dir/$3.png"; fi
+  echo "$dir/$3.png"
+}
+
 # One theme at a time, so kanagawa is compiled once per theme.
 for pair in wave:dark lotus:light; do
   kanagawa_compile "${pair%%:*}"
   for scene in "${scenes[@]}"; do
     if [ "$scene" = widths ]; then
       shoot_widths "${pair%%:*}" "${pair##*:}"
+    elif [ "$scene" = mode_help ]; then
+      shoot_pages "$scene" "${pair%%:*}" "${pair##*:}"
     else
       shoot "$scene" "${pair%%:*}" "${pair##*:}"
     fi
