@@ -1,6 +1,6 @@
 ---@module "utils.overrides"
 ---@author sravioli
----@license GNU-GPLv3
+---@license GNU-GPLv2
 
 -- Loads every `overrides/*.lua` once, in name order, before any plugin loads:
 -- `wezterm.lua` calls `load()` first. It needs nothing but WezTerm, because
