@@ -1,4 +1,4 @@
----@module "events.augment-window-title"
+---@module "events.format-window-title"
 
 local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
@@ -25,11 +25,9 @@ wt.on("format-window-title", function(tab, pane, tabs, _panes, _config)
   ---tab title
   local title = fs.basename(pane.title):gsub("%.exe%s?$", "")
 
-  local proc = pane.foreground_process_name
-  if proc:find "nvim" then
-    proc = proc:sub(proc:find "nvim" or 0)
-  end
-  if proc == "nvim" or title == "cmd" then
+  -- Same check as utils/tab-title.lua: the process itself is nvim(.exe).
+  local proc = fs.basename(pane.foreground_process_name or ""):lower():gsub("%.exe$", "")
+  if proc == "nvim" then
     local cwd_uri = pane.current_working_dir
     local cwd = cwd_uri and fs.basename(cwd_uri.file_path) or ""
     title = ("Neovim (dir: %s)"):format(cwd)

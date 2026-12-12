@@ -22,9 +22,53 @@ local SHELLS = {
 }
 
 -- Hoisted to module scope - the home directory never changes during a session.
--- Avoids per-tab-per-repaint calls through the (previously broken) cache layer.
-local HOME = fs.home
-local HOME_BASENAME = fs.basename(HOME)
+local HOME = fs.home:gsub("/+$", "")
+local HOME_BASENAME = HOME ~= "" and fs.basename(HOME) or nil
+local HOME_ICON = "󰋜 "
+
+---Process name without its folder, `.exe` or case: `C:\Tools\Pwsh.exe` -> `pwsh`.
+---@param name string
+---@return string
+local function bare(name)
+  return (fs.basename(name):lower():gsub("%.exe$", ""))
+end
+
+---`text` with the home folder collapsed to `~` wherever it starts a whole path
+---word: `fish in /home/me/src` -> `fish in ~/src`; `/home/media` is left alone.
+---shortcut: case-sensitive, so a Windows title whose drive letter case differs
+---from USERPROFILE keeps its full path.
+---@param text string
+---@return string
+local function tilde_words(text)
+  if HOME == "" then
+    return text
+  end
+  for _, home in ipairs { HOME, (HOME:gsub("/", "\\")) } do
+    local out, i = {}, 1
+    while true do
+      local s, e = text:find(home, i, true)
+      if not s then
+        break
+      end
+      local starts = s == 1 or text:sub(s - 1, s - 1):match "%s"
+      local after = text:sub(e + 1, e + 1)
+      local ends = after == "" or after == "/" or after == "\\" or after:match "%s"
+      out[#out + 1] = text:sub(i, s - 1) .. ((starts and ends) and "~" or home)
+      i = e + 1
+    end
+    out[#out + 1] = text:sub(i)
+    text = table.concat(out)
+  end
+  return text
+end
+
+---The pane's cwd as a path with `~` for home, or nil when WezTerm has none.
+---`pane` is a PaneInformation snapshot: fields only, no methods.
+---@return string|nil
+local function pane_cwd(pane)
+  local url = pane.current_working_dir
+  return url and url.file_path and fs.tilde(url.file_path) or nil
+end
 
 local function has_process_icon(process)
   return sigil.get(process, { fallback = false }) ~= nil
@@ -34,28 +78,26 @@ local function process_icon(process)
   return sigil.icon(process, { fallback = false }) or ""
 end
 
-local function truncate(text, max_cells)
+---`text` cut to `max_cells`; `mode` "left" keeps the end, for paths.
+local function truncate(text, max_cells, mode)
   if str.fits(text, max_cells) then
     return text
   end
   if max_cells <= 1 then
     return ""
   end
-
-  return str.truncate("right", text, max_cells)
+  return str.truncate(mode or "right", text, max_cells)
 end
 
 local function format_copilot_idle(pane, title_budget)
-  local cwd_url = pane.current_working_dir or pane:get_current_working_dir()
-  local cwd = (cwd_url and cwd_url.file_path) or "~"
-  cwd = cwd:gsub("^" .. HOME, "~"):gsub(HOME_BASENAME, "󰋜 ")
+  local cwd = pane_cwd(pane) or "~"
 
   local icon = process_icon "GitHub Copilot"
   local prefix = icon .. " (" .. Icon.Folder .. " "
   local suffix = ")"
   local decoration_width = str.width(prefix .. suffix)
 
-  cwd = truncate(cwd, title_budget - decoration_width)
+  cwd = truncate(cwd, title_budget - decoration_width, "left")
   return prefix .. cwd .. suffix
 end
 
@@ -86,24 +128,29 @@ local function parse_title(title)
   end
 end
 
-local function format_shell(process, rest, title_budget)
-  local cwd = (rest and rest ~= "") and rest or "~"
-  cwd = cwd:gsub("^in%s+", "")
+local function format_shell(pane, process, rest, title_budget)
+  local cwd = (rest or ""):gsub("^in%s+", "")
+  local at = pane_cwd(pane)
   if cwd == "" then
-    cwd = "~"
+    -- A bare `fish` title names no folder: ask the pane, not guess `~`.
+    cwd = at or ""
+  end
+  -- A shell titles the home folder by its bare name (`fish in srv`): the
+  -- whole word, and only at home when the pane says where it is.
+  if cwd == HOME_BASENAME and (at == nil or at == "~") then
+    cwd = HOME_ICON
   end
 
-  local prefix = process_icon(process) .. " in "
+  local prefix = process_icon(process) .. (cwd == "" and "" or " in ")
   local prefix_width = str.width(prefix)
 
-  cwd = truncate(cwd, title_budget - prefix_width)
+  cwd = truncate(cwd, title_budget - prefix_width, "left")
   return prefix .. cwd
 end
 
 local function format_neovim(pane, title_budget)
-  local cwd_url = pane.current_working_dir or pane:get_current_working_dir()
-  local cwd = cwd_url and fs.basename(cwd_url.file_path) or ""
-  cwd = cwd:gsub(HOME_BASENAME, "󰋜 ")
+  local path = pane_cwd(pane)
+  local cwd = path == "~" and HOME_ICON or (path and fs.basename(path) or "")
 
   local prefix = process_icon "nvim" .. " (" .. Icon.Folder .. " "
   local suffix = ")"
@@ -119,8 +166,7 @@ end
 ---@param title_budget integer maximum cells available for the title text alone
 ---@return string
 local function resolve_title(pane, raw_title, title_budget)
-  local title = raw_title:gsub("^Copy mode: ", "")
-  title = title:gsub("^" .. HOME, "~"):gsub(HOME_BASENAME, "󰋜 ")
+  local title = tilde_words((raw_title:gsub("^Copy mode: ", "")))
 
   -- GitHub Copilot idle pane title.
   if title == "GitHub Copilot" then
@@ -135,13 +181,12 @@ local function resolve_title(pane, raw_title, title_budget)
   local process, rest = parse_title(title)
 
   -- Shell special treatment
-  if process and SHELLS[process] then
-    return format_shell(process, rest, title_budget)
+  if process and SHELLS[bare(process)] then
+    return format_shell(pane, process, rest, title_budget)
   end
 
-  -- Neovim special treatment
-  local proc = (pane.foreground_process_name or pane:get_foreground_process_name() or "")
-  if proc:match "nvim$" then
+  -- Neovim special treatment; events/format-window-title.lua checks the same way.
+  if bare(pane.foreground_process_name or "") == "nvim" then
     return format_neovim(pane, title_budget)
   end
 
@@ -159,5 +204,6 @@ end
 return function(tab, max_cells)
   local pane = tab.active_pane
   local raw_title = (tab.tab_title and #tab.tab_title > 0) and tab.tab_title or pane.title
-  return resolve_title(pane, raw_title, max_cells)
+  -- Like mosaic's default title: no control characters reach the bar.
+  return resolve_title(pane, (raw_title:gsub("%c", "")), max_cells)
 end
