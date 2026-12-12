@@ -10,8 +10,9 @@
 #   3. moves the checkout to v7. When you changed tracked files this discards
 #      those changes, so it asks first: the backup and the patch keep them.
 # It does not translate your changes: v7's key and option formats differ.
-# Untracked files stay where they are. v6 never saved picker choices, so there
-# is nothing else to carry over.
+# Untracked files stay where they are; it stops first if v7 tracks a file at
+# the same path. v6 never saved picker choices, so there is nothing else to
+# carry over.
 #
 #   git -C ~/.config/wezterm fetch origin
 #   bash <(git -C ~/.config/wezterm show origin/main:.github/scripts/migrate-v6.sh)
@@ -26,7 +27,9 @@ die() { echo "migrate-v6: $*" >&2; exit 1; }
 dir=${1:-${XDG_CONFIG_HOME:-$HOME/.config}/wezterm}
 ref=${MIGRATE_REF:-origin/main}
 cd "$dir" 2>/dev/null || die "no config folder at $dir"
-dir=$(pwd)
+# The real folder, not a symlink to it (stow, dotfiles): cp -a would copy the
+# link, and the "backup" would point at the checkout reset --hard discards.
+dir=$(pwd -P)
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "$dir is not a git checkout"
 
 if ! git cat-file -e HEAD:utils/class/picker.lua 2>/dev/null; then
@@ -36,9 +39,28 @@ fi
 git cat-file -e "$ref:plugins.lua" 2>/dev/null ||
   die "$ref is not v7 (no plugins.lua); run 'git fetch origin' first"
 
+# Plain git output whatever the user's config: real paths, no external diff
+# tool, no colour.
+g() { git -c core.quotePath=false "$@"; }
+
 base=$(git merge-base HEAD "$ref")
-changed=$(git diff --name-only "$base")
-commits=$(git rev-list --count "$base..HEAD")
+changed=$(g diff --no-ext-diff --name-only "$base")
+commits=$(g rev-list --count "$base..HEAD")
+
+# Untracked files where v7 tracks a file: reset --hard would replace them, and
+# merge --ff-only would stop halfway. Stop before touching anything.
+clash=""
+while IFS= read -r file; do
+  if [ -e "$file" ] || [ -L "$file" ]; then
+    clash="$clash
+  $file"
+  fi
+done < <(g diff --no-ext-diff --name-only --diff-filter=A HEAD "$ref")
+[ -z "$clash" ] || die "v7 tracks files you have untracked; move these aside first:$clash"
+
+for file in overrides/v6.lua overrides/v6-changes.patch; do
+  [ ! -e "$file" ] || die "$file exists from an earlier run; move it aside first"
+done
 
 backup="$dir.v6-backup"
 [ -e "$backup" ] && backup="$dir.v6-backup-$(date +%Y%m%d-%H%M%S)"
@@ -49,6 +71,8 @@ if [ -z "$changed" ]; then
   echo "No changes to tracked files."
   git merge --ff-only "$ref"
   echo "Done: now on v7. Start WezTerm: the first launch installs the plugins."
+  git symbolic-ref -q HEAD >/dev/null ||
+    echo "HEAD is detached: run 'git switch -c v7 --track $ref' so 'git pull' works."
   exit 0
 fi
 
@@ -70,16 +94,16 @@ target() {
 }
 
 mkdir -p overrides
-git diff "$base" >overrides/v6-changes.patch
+g diff --no-ext-diff --no-color --binary "$base" >overrides/v6-changes.patch
 {
   echo "-- Your v6 changes, listed by migrate-v6.sh. This override is empty: port"
   echo "-- each change into the field named for it, then delete what you ported."
   echo "-- overrides/README.md shows every field; v6-changes.patch has the full diff."
-  for file in $changed; do
+  while IFS= read -r file; do
     echo "--"
     echo "-- $file -> $(target "$file")"
-    git diff "$base" -- "$file" | sed -n 's/^+\([^+].*\)$/--   \1/p'
-  done
+    g diff --no-ext-diff --no-color "$base" -- "$file" | sed -n 's/^+\([^+].*\)$/--   \1/p'
+  done <<<"$changed"
   echo
   echo "---@type Override"
   echo "return {}"
@@ -97,3 +121,5 @@ esac
 git reset --hard "$ref"
 echo "Done: now on v7. Port overrides/v6.lua, then start WezTerm: the first"
 echo "launch installs the plugins."
+git symbolic-ref -q HEAD >/dev/null ||
+  echo "HEAD is detached: run 'git switch -c v7 --track $ref' so 'git pull' works."
