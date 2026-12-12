@@ -1,0 +1,143 @@
+-- Specs for this config's own logic: override merging and tab titles.
+-- Run from the repository root with `busted`. warp's real filesystem and
+-- string modules load from the jetpack clone, over a stub `wezterm`.
+
+local home = (os.getenv "HOME" or ""):gsub("/+$", "")
+local data = os.getenv "XDG_DATA_HOME" or (home .. "/.local/share")
+package.path = ("%s/wezterm/jetpack/sravioli__warp.wz/plugin/?.lua;"):format(data)
+  .. package.path
+
+local function utf8_take(s, n, from_end)
+  local chars = {}
+  for _, c in utf8.codes(s) do
+    chars[#chars + 1] = utf8.char(c)
+  end
+  local first = from_end and math.max(#chars - n + 1, 1) or 1
+  local last = from_end and #chars or math.min(n, #chars)
+  return table.concat(chars, "", first, last)
+end
+
+package.loaded.wezterm = {
+  home_dir = home,
+  target_triple = "x86_64-unknown-linux-gnu",
+  config_dir = ".",
+  column_width = function(s)
+    return utf8.len(s) or #s
+  end,
+  truncate_right = function(s, n)
+    return utf8_take(s, n)
+  end,
+  truncate_left = function(s, n)
+    return utf8_take(s, n, true)
+  end,
+  log_warn = function() end,
+  log_error = function() end,
+}
+
+describe("overrides.spec", function()
+  local overrides = require "utils.overrides"
+  local function opts() end
+  local defaults = {
+    { "sravioli/chord.wz", version = "^1.3", opts = opts },
+    { "sravioli/mosaic.wz", version = "^1.0" },
+  }
+
+  local function with(spec)
+    overrides.files = { { name = "test", value = { spec = spec } } }
+    return overrides.spec(defaults)
+  end
+
+  it("merges a pin into the listed entry, keeping its setup", function()
+    local out = with { { "sravioli/chord.wz", tag = "1.3.0" } }
+    assert.are.equal(2, #out)
+    assert.are.equal("1.3.0", out[1].tag)
+    assert.are.equal(opts, out[1].opts)
+  end)
+
+  it("matches URL and .git forms of a listed plugin", function()
+    local out = with {
+      { url = "https://github.com/sravioli/mosaic.wz", tag = "1.0.1" },
+      "Sravioli/Chord.wz.git",
+    }
+    assert.are.equal(2, #out)
+    assert.are.equal("1.0.1", out[2].tag)
+    assert.are.equal(opts, out[1].opts)
+  end)
+
+  it("appends a new plugin", function()
+    assert.are.equal(3, #with { "someone/extra.wz" })
+  end)
+end)
+
+describe("tab title", function()
+  package.loaded["sigil.api"] = {
+    symbols = function()
+      return { Folder = "D" }
+    end,
+    get = function(name)
+      local bare = name:gsub("^.*[/\\]", ""):lower():gsub("%.exe$", "")
+      return ({ fish = 1, pwsh = 1, cmd = 1, nvim = 1 })[bare]
+    end,
+    icon = function(name)
+      return "<" .. name:gsub("^.*[/\\]", ""):lower():gsub("%.exe$", "") .. ">"
+    end,
+  }
+  package.loaded["warp.api"] = {
+    filesystem = require "warp.filesystem",
+    string = require "warp.string",
+  }
+  local title = require "utils.tab-title"
+
+  local function tab(pane_title, pane)
+    pane = pane or {}
+    pane.title = pane_title
+    pane.foreground_process_name = pane.foreground_process_name or ""
+    return { tab_title = "", active_pane = pane }
+  end
+
+  it("collapses home only where it starts a path", function()
+    local name = home:match "[^/]+$"
+    local t = ("fish in %s/src/%s-tools"):format(home, name)
+    assert.are.equal(("<fish> in ~/src/%s-tools"):format(name), title(tab(t), 80))
+    assert.are.equal("<fish> in /homex/a", title(tab "fish in /homex/a", 80))
+  end)
+
+  it("shows the home icon for a shell at home", function()
+    local name = home:match "[^/]+$"
+    assert.are.equal("<fish> in 󰋜 ", title(tab("fish in " .. name), 80))
+    local elsewhere = { current_working_dir = { file_path = "/" .. name } }
+    assert.are.equal("<fish> in " .. name, title(tab("fish in " .. name, elsewhere), 80))
+  end)
+
+  it("treats Windows shells as shells", function()
+    local pane = { current_working_dir = { file_path = "/tmp/work" } }
+    assert.are.equal("<pwsh> in /tmp/work", title(tab("pwsh.exe", pane), 80))
+  end)
+
+  it("asks the pane for the folder of a bare shell title", function()
+    local pane = { current_working_dir = { file_path = "/tmp/work" } }
+    assert.are.equal("<fish> in /tmp/work", title(tab("fish", pane), 80))
+    assert.are.equal("<fish>", title(tab "fish", 80))
+  end)
+
+  it("survives a pane with no cwd", function()
+    local pane = { foreground_process_name = "/usr/bin/nvim" }
+    assert.are.equal("<nvim> (D )", title(tab("nvim", pane), 80))
+  end)
+
+  it("detects nvim by the process itself", function()
+    local win = { foreground_process_name = [[C:\Tools\nvim.exe]] }
+    assert.are.equal("<nvim> (D )", title(tab("nvim.exe", win), 80))
+    local other = { foreground_process_name = "/opt/nvim-dev/bin/lua" }
+    assert.are_not.equal("<nvim> (D )", title(tab("lua", other), 80))
+  end)
+
+  it("keeps the end of a long path", function()
+    local out = title(tab "fish in /a/b/c/d/e/f/g/target", 20)
+    assert.is_truthy(out:find "target$")
+  end)
+
+  it("strips control characters", function()
+    assert.is_nil(title(tab "x\27[31my", 80):find "%c")
+  end)
+end)
