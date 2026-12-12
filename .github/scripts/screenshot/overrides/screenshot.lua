@@ -70,7 +70,6 @@ return {
   opts = {
     events = {
       format_window_title = { enabled = false },
-      update_status = { enabled = scene ~= "stock" },
     },
   },
   plugins = {
@@ -81,6 +80,8 @@ return {
     kanagawa = { scheme = os.getenv "SHOT_KANAGAWA" or "wave" },
     -- A fresh state file: no saved theme, font or GPU picks.
     lantern = { persistence = { path = tmp .. "/lantern-state.json" } },
+    -- stock: mosaic draws only the tabs; its status is off, so nothing makes room.
+    mosaic = { enabled = scene ~= "stock" },
     -- Demo data only: no zoxide history, projects or saved sessions.
     harbor = {
       sessions = { dir = tmp .. "/sessions" },
@@ -105,6 +106,32 @@ return {
       config.leader.timeout_milliseconds = 60000
     end
 
+    if scene == "stock" then
+      -- What a config without mosaic's status does: a fixed powerline right
+      -- status, as this config had before mosaic. WezTerm draws the tabs first
+      -- and cuts the status off wherever they end.
+      wezterm.on("update-status", function(window)
+        local p = window:effective_config().resolved_palette
+        local cells, prev = {}, p.tab_bar.background
+        for i, text in ipairs {
+          "~/.config/wezterm/",
+          "hostname",
+          "Sat Dec 12 14:07",
+          "57%",
+        } do
+          local bg = i % 2 == 1 and p.ansi[5] or p.brights[5]
+          cells[#cells + 1] = { Background = { Color = prev } }
+          cells[#cells + 1] = { Foreground = { Color = bg } }
+          cells[#cells + 1] = { Text = wezterm.nerdfonts.pl_right_hard_divider }
+          cells[#cells + 1] = { Background = { Color = bg } }
+          cells[#cells + 1] = { Foreground = { Color = p.background } }
+          cells[#cells + 1] = { Text = " " .. text .. " " }
+          prev = bg
+        end
+        window:set_right_status(wezterm.format(cells))
+      end)
+    end
+
     local binding = SCENES[scene] and bound(config, SCENES[scene][1], SCENES[scene][2])
 
     -- The title bar names the feature on show.
@@ -118,6 +145,11 @@ return {
       local tab, pane, window = wezterm.mux.spawn_window(nvim("utils/chord.lua", 250))
       -- The login shell in the home directory, as a new tab opens it.
       window:spawn_tab { cwd = wezterm.home_dir }
+      if scene == "stock" then
+        -- More tabs than the bar has room for beside the status.
+        window:spawn_tab { cwd = wezterm.home_dir .. "/Documents" }
+        window:spawn_tab { cwd = wezterm.home_dir .. "/Downloads" }
+      end
       tab:activate()
       -- The GUI window exists only after startup returns. spectacle captures
       -- the focused window, so take the focus before the scene opens.

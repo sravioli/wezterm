@@ -87,12 +87,13 @@ hostname step aside for the mode's key hints.
 Change the layout, position or preset with `plugins.mosaic` in an override
 file (see [Customization](#customization)).
 
-WezTerm's own tab bar at 160 columns, with the same two tabs, for comparison:
-plain titles, no status, and nothing that adapts to the width.
+For comparison, the same tabs at 105 columns with a fixed right status in
+place of mosaic's, as this config had before mosaic. WezTerm gives the tabs
+their room first, so each new tab cuts the status off wherever they end.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
-  <img alt="Stock WezTerm tab bar at 160 columns" src="./assets/stock/dark.png">
+  <img alt="Four tabs at 105 columns with a fixed right status, cut off mid-segment" src="./assets/stock/dark.png">
 </picture>
 
 ### Modal modes with guided prompts
