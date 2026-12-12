@@ -79,10 +79,9 @@ icon alone and a truncated text, and hides only when it is allowed to. The
 layout keeps the combination that shows the most. In a mode, the cwd and
 hostname step aside for the mode's key hints.
 
-- **Left:** leader indicator, `ZOOM` while a pane is zoomed, workspace,
-  Harbor session, and the active chord mode.
-- **Right:** key hints for the active mode, then cwd, hostname, clock and
-  battery.
+On the left are the leader indicator, `ZOOM` while a pane is zoomed, the
+workspace, the Harbor session and the active chord mode. On the right are the
+key hints for the active mode, then cwd, hostname, clock and battery.
 
 Change the layout, position or preset with `plugins.mosaic` in an override
 file (see [Customization](#customization)).
@@ -194,25 +193,24 @@ shows page 1 of 5:
 Built-in pickers wrap WezTerm's `InputSelector` through
 [lantern.wz](https://github.com/sravioli/lantern.wz):
 
-1. **Colorscheme** - nearly 30 themes with inline palette preview
-2. **Font** - 18 font families
-3. **Font size** - Preset sizes
-4. **Font leading** - Line spacing presets
-5. **GPU** - Adapter selection from `wezterm.gui.enumerate_gpus()`
-6. **Window opacity** - Background opacity presets
-7. **Window padding** - Compact through wide padding presets
-8. **Cursor style** - Steady and blinking cursor shapes
-9. **Inactive pane opacity** - Inactive pane dimming presets
-10. **Font ligatures** - Standard, discretionary, or disabled ligatures
-11. **Tab bar style** - Native, retro, or powerline tab styling
+1. Colorscheme: nearly 30 themes, with a palette preview
+2. Font: 18 font families
+3. Font size: preset sizes
+4. Font leading: line spacing presets
+5. GPU: adapters from `wezterm.gui.enumerate_gpus()`
+6. Window opacity: background opacity presets
+7. Window padding: presets from compact to wide
+8. Cursor style: steady and blinking shapes
+9. Inactive pane opacity: dimming presets for unfocused panes
+10. Font ligatures: standard, discretionary or none
+11. Tab bar style: native, retro or powerline
 
 Startup uses WezTerm's automatic GPU selection unless Lantern restores a
 saved selection. Adapter discovery runs when the GPU picker opens, not while
 loading the base config. Legacy vendor-only selections require one discovery
-pass to migrate to an adapter descriptor.
-To keep an explicit adapter, select it in the GPU picker or set
-`webgpu_preferred_adapter` in a `config` function in `overrides/` (see
-`overrides/README.md`).
+pass to migrate to an adapter descriptor. To keep an explicit adapter, select
+it in the GPU picker or set `webgpu_preferred_adapter` in a `config` function
+in `overrides/` (see `overrides/README.md`).
 
 <details>
 <summary>See picker screenshots</summary>
@@ -240,9 +238,8 @@ To keep an explicit adapter, select it in the GPU picker or set
 
 More than 50 keybindings use Vim notation and
 [chord.wz](https://github.com/sravioli/chord.wz) translates them to WezTerm's
-native format.
-Global bindings live in `mappings/default.lua`; modal tables live in
-`mappings/modes.lua`.
+native format. Global bindings live in `mappings/default.lua`; modal tables
+live in `mappings/modes.lua`.
 
 ```lua
 -- Vim syntax is automatically translated:
@@ -297,37 +294,37 @@ bash <(git -C ~/.config/wezterm show origin/main:.github/scripts/migrate-v6.sh)
 
 On Windows, run it from Git Bash. Where things moved:
 
-- **Local edits** to `config/`, `mappings/` or `events/` will conflict. Move
+- Local edits to `config/`, `mappings/` or `events/` will conflict. Move
   them into an `overrides/*.lua` file: plain options in `config`, keys in
   `mappings`, plugin options in `plugins`.
-- **Status bar:** the in-house renderer and its module definitions are gone.
+- Status bar: the in-house renderer and its module definitions are gone.
   Configure [mosaic.wz](https://github.com/sravioli/mosaic.wz) through
   `plugins.mosaic` instead.
-- **Helpers:** `utils/class/*`, `utils/fn.lua`, `utils/gpu.lua` and the
+- Helpers: `utils/class/*`, `utils/fn.lua`, `utils/gpu.lua` and the
   in-house picker, icon, logger and keymapper modules are gone. Require the
   plugin instead (`require "chord.api"`, `require "sigil.api"`, ...).
-- **GPU:** startup uses WezTerm's own adapter selection instead of ranking
+- GPU: startup uses WezTerm's own adapter selection instead of ranking
   adapters. To keep a specific one, pick it with `<leader>p` or set
   `webgpu_preferred_adapter` in an override's `config` function.
-- **Logging:** set the level with `log = { threshold = "DEBUG" }` in an
+- Logging: set the level with `log = { threshold = "DEBUG" }` in an
   override file. The default is `INFO`.
 
 ## Learn more
 
 | Page | Description |
 |------|-------------|
-| **[Keybindings](https://github.com/sravioli/wezterm/wiki/Keybindings)** | All modal tables and default keymaps |
-| **[Architecture](https://github.com/sravioli/wezterm/wiki/Architecture)** | Project structure, load order, design patterns |
-| **[Customization](https://github.com/sravioli/wezterm/wiki/Customization)** | Override system, custom pickers, themes, keybindings |
-| **[Recipes](https://github.com/sravioli/wezterm/wiki/Recipes)** | Practical examples and tips |
-| **[Troubleshooting](https://github.com/sravioli/wezterm/wiki/Troubleshooting)** | FAQ and common issues |
-| **[Platform Setup](https://github.com/sravioli/wezterm/wiki/Platform-Setup)** | Windows, Linux, macOS specifics |
-| **[Contributing](https://github.com/sravioli/wezterm/wiki/Contributing)** | How to contribute |
+| [Keybindings](https://github.com/sravioli/wezterm/wiki/Keybindings) | All modal tables and default keymaps |
+| [Architecture](https://github.com/sravioli/wezterm/wiki/Architecture) | Project structure, load order, design patterns |
+| [Customization](https://github.com/sravioli/wezterm/wiki/Customization) | Override system, custom pickers, themes, keybindings |
+| [Recipes](https://github.com/sravioli/wezterm/wiki/Recipes) | Practical examples and tips |
+| [Troubleshooting](https://github.com/sravioli/wezterm/wiki/Troubleshooting) | FAQ and common issues |
+| [Platform Setup](https://github.com/sravioli/wezterm/wiki/Platform-Setup) | Windows, Linux, macOS specifics |
+| [Contributing](https://github.com/sravioli/wezterm/wiki/Contributing) | How to contribute |
 
 ## License
 
-- **Code** in this repository is licensed under [GNU GPL v2.0](../LICENSE).
-- **Documentation and other non-code assets** are licensed under [CC BY-NC 4.0](../LICENSE-DOCS).
+- Code in this repository is licensed under [GNU GPL v2.0](../LICENSE).
+- Documentation and other non-code assets are licensed under [CC BY-NC 4.0](../LICENSE-DOCS).
 
 ## Thanks
 
