@@ -4,8 +4,10 @@ Put your changes here, in as many `.lua` files as you like: `fonts.lua`,
 `work.lua`, `keys.lua`. Everything in this folder except this file is
 gitignored, so `git pull` never touches it.
 
-Files load in name order, and later files win. Prefix a name to control the
-order: `90-work.lua` loads after `fonts.lua`. A name cannot contain a dot.
+Files load in byte order, and later files win: digits sort before capitals,
+and capitals before lowercase, so `90-work.lua` loads before `fonts.lua`.
+Give every file a number to control the order: `10-fonts.lua`, `90-work.lua`.
+A name cannot contain a dot.
 
 Each file returns a table with any of these fields:
 
@@ -25,11 +27,14 @@ return {
   plugins = {
     harbor = { sources = { projects = { roots = { "~/work", "~/oss" } } } },
     mosaic = { position = "top" },
+    -- A scheme picked in lantern's picker wins over this until it is reset.
     kanagawa = { scheme = "dragon" },
   },
 
-  -- jetpack spec entries. One for a listed plugin replaces it; a new one is
-  -- added. `plugins.jetpack` sets jetpack's other options (picker, ...).
+  -- jetpack spec entries. One for a listed plugin is merged into it, so a
+  -- pinned `tag` keeps that plugin's setup; a new one is added.
+  -- `plugins.jetpack` sets jetpack's other options (picker, ...), but not
+  -- `root`: wezterm.lua clones jetpack itself to the default root.
   spec = {
     { "sravioli/chord.wz", tag = "1.3.0" },
     "someone/extra.wz",
