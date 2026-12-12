@@ -34,7 +34,7 @@ want to do before opening an issue or pull request.
 This project and everyone participating in it is governed by the
 [sravioli/wezterm Code of Conduct](https://github.com/sravioli/wezterm/blob/main/.github/code_of_conduct.md).
 By participating, you are expected to uphold this code. Please report unacceptable behavior
-to .
+privately through [GitHub's security advisories](https://github.com/sravioli/wezterm/security/advisories/new).
 
 
 ## I Have a Question
@@ -78,7 +78,7 @@ problem. Before opening one:
   - WezTerm version (`wezterm --version`)
   - OS, Platform and Version (Windows, Linux, macOS, x86, ARM)
   - Error output from WezTerm's debug overlay (`Ctrl+Shift+L`)
-  - GPU information if the issue is rendering-related (`wezterm ls-fonts --list-system` or Lantern GPU output)
+  - GPU information if the issue is rendering-related (`wezterm.gui.enumerate_gpus()` in the debug overlay, or the Lantern GPU picker)
   - Any relevant files in your `overrides/` directory
   - Your input and the output
   - Whether you can reproduce the issue reliably, and whether older versions
@@ -87,7 +87,7 @@ problem. Before opening one:
 <!-- omit in toc -->
 #### How Do I Submit a Good Bug Report?
 
-> You must never report security related issues, vulnerabilities or bugs including sensitive information to the issue tracker, or elsewhere in public. Instead sensitive bugs must be sent by email to .
+> You must never report security related issues, vulnerabilities or bugs including sensitive information to the issue tracker, or elsewhere in public. Instead report them privately through [GitHub's security advisories](https://github.com/sravioli/wezterm/security/advisories/new).
 <!-- You may add a PGP key to allow the messages to be sent encrypted as well. -->
 
 We use GitHub issues to track bugs and errors. If you run into an issue with the project:
@@ -215,12 +215,12 @@ This is a modular WezTerm configuration written in Lua. The main pieces are:
 
 - **`wezterm.lua`** - Entry point. Reads `overrides/`, pins plugins with jetpack, loads events (side-effect), builds the config via `Config:add()` chaining, applies the override files' `mappings` through Chord, then runs their `config` functions.
 - **`config/`** - Config modules (appearance, font, GPU, tab bar, general). Each returns a table of WezTerm options.
-- **`events/`** - WezTerm event handlers (status bar, tab title, window title, etc.). Conditionally loaded based on `Opts`.
+- **`events/`** - WezTerm event handlers: command palette entries, window title and the new-tab button. mosaic.wz draws the status and tab bars. Conditionally loaded based on `Opts`.
 - **`mappings/`** - Keybindings using Vim-style notation (`<C-S-a>`, `<leader>w`). Split into `default.lua` (global keys) and `modes.lua` (modal key tables).
 - **`opts/`** - Central configuration registry. Controls feature flags and local config-builder options. Optional features check `Opts.X.enabled` before loading. `opts/statusbar.lua` holds mosaic's default options; it is not part of `Opts`.
 - **`plugins.lua`** - The jetpack spec: every plugin, its default `opts` (merged with the `plugins.<name>` overrides), `init` and `config`. jetpack runs `opts`/`init` in `jetpack.setup` and `config` in `jetpack.apply_to_config`.
 - **`utils/`** - Shared utilities that remain local to this config: config builder, override loader, tab titles, and `utils/chord.lua` (chord.wz plus this config's chord helpers).
-- **`overrides/`** - **User customization layer.** Every `overrides/*.lua` file is loaded by `utils/overrides.lua`, in name order, before any plugin. Each returns any of `spec`, `log`, `opts`, `plugins`, `mappings` and `config`; see `overrides/README.md`.
+- **`overrides/`** - **User customization layer.** Every `overrides/*.lua` file is loaded by `utils/overrides.lua`, in byte order of name, before any plugin. Each returns any of `spec`, `log`, `opts`, `plugins`, `mappings` and `config`; see `overrides/README.md`.
 
 > [!IMPORTANT]
 > Never modify core files for personal tweaks. Use the `overrides/` directory
@@ -306,11 +306,10 @@ refactor(chord): simplify modifier parsing
 | `build`    | Build system or dependencies         | Build             |
 | `chore`    | Miscellaneous tasks                  | *(omitted)*       |
 | `hotfix`   | Urgent fix                           | Hotfixes          |
-| `release`  | Release commit                       | Releases          |
 
 #### Scopes
 
-Scopes are freeform but should match a directory or feature area: `config`, `events`, `mappings`, `opts`, `overrides`, `plugs`, `statusbar`, `utils`, or a plugin name (`chord`, `lantern`, `mosaic`, ...).
+Scopes are freeform but should match a directory or feature area: `config`, `events`, `mappings`, `opts`, `overrides`, `statusbar`, `utils`, or a plugin name (`chord`, `lantern`, `mosaic`, ...).
 
 #### Additional rules
 
