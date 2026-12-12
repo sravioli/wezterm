@@ -63,10 +63,20 @@ kanagawa_compile() { # [theme]; none: unset, as your normal session runs
 # Leave Neovim's compiled colorscheme as your normal session builds it.
 # Demo projects for harbor in ~/projects, which harbor shows as such, when that
 # folder is free; else in the temporary folder, with its long path in the shot.
+# A dangling ~/projects symlink is not free either. On exit only the demo
+# folders go, so anything else created in ~/projects meanwhile stays.
 SHOT_PROJECTS=$SHOT_TMP/projects
-[ -e "$HOME/projects" ] || SHOT_PROJECTS=$HOME/projects
+[ -e "$HOME/projects" ] || [ -L "$HOME/projects" ] || SHOT_PROJECTS=$HOME/projects
 export SHOT_PROJECTS
-trap 'rm -rf "$SHOT_TMP"; [ "$SHOT_PROJECTS" = "$HOME/projects" ] && rm -rf "$SHOT_PROJECTS"; kanagawa_compile' EXIT
+cleanup() {
+  rm -rf "$SHOT_TMP"
+  if [ "$SHOT_PROJECTS" = "$HOME/projects" ]; then
+    rm -rf "$SHOT_PROJECTS"/{api,website,dotfiles}
+    rmdir "$SHOT_PROJECTS" 2>/dev/null || true
+  fi
+  kanagawa_compile
+}
+trap cleanup EXIT
 mkdir -p "$SHOT_TMP"/sessions "$SHOT_PROJECTS"/{api,website,dotfiles}/.git
 
 press_leader() { # Ctrl+Space from a virtual keyboard, to the focused window
@@ -85,6 +95,16 @@ PY
   sleep 1 # the bar redraws with the leader hints
 }
 
+focused() { # scene: whether the shot's window has the focus
+  # The shot runs on XWayland, where KWin reports the active X window (0x0
+  # while a Wayland window has the focus). Without xprop, trust the capture.
+  command -v xprop >/dev/null || return 0
+  local id
+  id=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk '{print $NF}')
+  [ -n "$id" ] && [ "$id" != "0x0" ] &&
+    grep -qF "\"wezterm: $1\"" <<<"$(xprop -id "$id" WM_NAME 2>/dev/null)"
+}
+
 shoot() { # scene kanagawa-scheme file-name
   local dir="$repo/.github/assets/$1" cols=${SHOT_COLS:-} bar='' tmp w h ok=''
   case "$1" in
@@ -101,16 +121,21 @@ shoot() { # scene kanagawa-scheme file-name
     local pid=$!
     sleep "$delay"
     [ "$1" != mode_leader ] || press_leader
-    spectacle --activewindow --background --nonotify --output "$tmp"
+    # KDE may refuse the focus to the new window: never capture another one.
+    : >"$tmp"
+    if focused "$1"; then
+      spectacle --activewindow --background --nonotify --output "$tmp"
+    fi
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
-    [ -n "$bar" ] || { ok=1; break; }
-    # A bar window is the bar plus one row: a wide strip. Anything taller is
-    # some other window that had the focus (KDE may refuse it to the new one).
-    read -r w h <<<"$(magick identify -format '%w %h' "$tmp")"
-    if [ $((h * 8)) -lt "$w" ]; then
-      ok=1
-      break
+    if [ -s "$tmp" ]; then
+      [ -n "$bar" ] || { ok=1; break; }
+      # A bar window is the bar plus one row: a wide strip.
+      read -r w h <<<"$(magick identify -format '%w %h' "$tmp")"
+      if [ $((h * 8)) -lt "$w" ]; then
+        ok=1
+        break
+      fi
     fi
     echo "$1/$3: wrong window captured (attempt $attempt), retrying" >&2
   done
