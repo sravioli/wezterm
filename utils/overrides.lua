@@ -2,16 +2,16 @@
 ---@author sravioli
 ---@license GNU-GPLv2
 
--- Loads every `overrides/*.lua` once, in name order, before any plugin loads:
--- `wezterm.lua` calls `load()` first. It needs nothing but WezTerm, because
+-- Loads every `overrides/*.lua` once, in byte order of name, before any plugin
+-- loads: `wezterm.lua` calls `load()` first. It needs nothing but WezTerm, because
 -- `spec` and `plugins.jetpack` are read before jetpack pins the plugins; for
 -- the same reason an override file can only require `wezterm` at its top.
 
 local wt = require "wezterm" ---@class Wezterm
 
 ---Value an `overrides/*.lua` file returns. Every field is optional. Files load
----in name order before any plugin; later files win. Require only `wezterm` at
----the top of the file: anything else belongs inside `config`.
+---in byte order of name before any plugin; later files win. Require only
+---`wezterm` at the top of the file: anything else belongs inside `config`.
 ---
 ---### Example Usage
 ---~~~lua
@@ -26,7 +26,7 @@ local wt = require "wezterm" ---@class Wezterm
 ---~~~
 ---
 ---@class Override
----@field public spec?     (string|table)[]      jetpack spec entries: one for a listed plugin replaces it, a new one is added.
+---@field public spec?     (string|table)[]      jetpack spec entries: one for a listed plugin is merged into it, a new one is added.
 ---@field public log?      table                 warp log options (`enabled`, `threshold`, `sinks`), applied to every logger.
 ---@field public opts?     Opts                  This config's switches, deep-merged.
 ---@field public plugins?  table<string, table>  Setup options per plugin (`chord`, `harbor`, `mosaic`, ...), deep-merged over its defaults in `plugins.lua`.
@@ -108,16 +108,26 @@ function M.plugin(name, defaults)
   return merge(defaults, table.unpack(values))
 end
 
----Plugin id of a jetpack spec entry.
+---Plugin id of a jetpack spec entry, in the `owner/repo` form jetpack uses:
+---a GitHub URL, a `.git` suffix, a trailing slash or other letter case name
+---the same plugin.
 ---@param entry string|table
 ---@return string|nil
 local function spec_id(entry)
   local id = type(entry) == "table" and (entry[1] or entry.url) or entry
-  return type(id) == "string" and id or nil
+  if type(id) ~= "string" then
+    return nil
+  end
+  -- Lowercased, as jetpack compares them.
+  return (
+    id:lower():gsub("^https?://github%.com/", ""):gsub("/+$", ""):gsub("%.git$", "")
+  )
 end
+M.spec_id = spec_id
 
----`defaults` with the files' `spec` entries: an entry for a listed plugin
----replaces it in place, a new one is appended.
+---`defaults` with the files' `spec` entries: an entry for a listed plugin is
+---merged into it, so a pinned `tag` keeps the default's `opts` and `config`;
+---a new one is appended.
 ---@param defaults (string|table)[]
 ---@return (string|table)[]
 function M.spec(defaults)
@@ -129,8 +139,10 @@ function M.spec(defaults)
   for _, entries in ipairs(M.list "spec") do
     for _, entry in ipairs(entries) do
       local i = index[spec_id(entry)]
-      if i then
-        out[i] = entry
+      if i and type(out[i]) == "table" and type(entry) == "table" then
+        out[i] = merge(out[i], entry)
+      elseif i then
+        out[i] = type(entry) == "string" and out[i] or entry
       else
         out[#out + 1] = entry
         index[spec_id(entry) or #out] = #out
