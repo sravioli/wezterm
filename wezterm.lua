@@ -3,13 +3,23 @@
 -- to their pinned clones. The clone and `setup` run git, which needs the config's
 -- own coroutine: not inside a `require`.
 local wt = require "wezterm" ---@class Wezterm
-local jetpack_dir = (os.getenv "XDG_DATA_HOME" or (wt.home_dir .. "/.local/share"))
+-- jetpack's own default root (jetpack/config.lua `default_root`), so jetpack
+-- loads from the clone it manages.
+local windows = string.sub(package.config, 1, 1) == "\\"
+local data
+if windows then
+  data = os.getenv "LOCALAPPDATA" or os.getenv "APPDATA"
+else
+  data = os.getenv "XDG_DATA_HOME"
+end
+data = data or (wt.home_dir .. (windows and "/AppData/Local" or "/.local/share"))
+local jetpack_dir = data:gsub("\\", "/"):gsub("/+$", "")
   .. "/wezterm/jetpack/sravioli__jetpack.wz"
 local f = io.open(jetpack_dir .. "/plugin/init.lua")
 if f then
   f:close()
 else
-  wt.run_child_process {
+  local ok, _, err = wt.run_child_process {
     "git",
     "clone",
     "--branch",
@@ -17,6 +27,9 @@ else
     "https://github.com/sravioli/jetpack.wz",
     jetpack_dir,
   }
+  if not ok then
+    error("jetpack bootstrap: git clone failed: " .. tostring(err))
+  end
 end
 package.path = jetpack_dir
   .. "/plugin/?.lua;"

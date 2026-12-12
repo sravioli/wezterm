@@ -89,7 +89,8 @@ return {
       return (require "opts.statusbar")
     end),
     config = function(mosaic, c)
-      if require("opts").events.update_status.enabled then
+      local switch = require("opts").events.update_status
+      if switch == true or type(switch) == "table" and switch.enabled then
         mosaic.apply_to_config(c)
       end
     end,
