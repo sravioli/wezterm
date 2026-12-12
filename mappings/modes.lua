@@ -8,7 +8,14 @@ local icon = require("sigil.api").symbol "Modes"
 local key = require "utils.chord" ---@class Chord
 local lantern = require "lantern.api" ---@class Lantern
 
+-- selene: allow(incorrect_standard_library_use)
+---@diagnostic disable-next-line: deprecated
+local tunpack = unpack or table.unpack
+
 local M = {}
+
+---The launcher's options, shared with events/new-tab-button-click.lua.
+M.launcher = { title = "  Select/Search:", flags = "FUZZY|LAUNCH_MENU_ITEMS|DOMAINS" }
 
 local function hint_page(direction)
   return act.Multiple {
@@ -163,60 +170,15 @@ M.window = key.mode("window_mode", function(theme)
 end) -- }}}
 
 -- {{{1 HELP MODE
+-- Shows the global bindings: the same list mappings/default.lua binds.
 M.help = key.mode("help_mode", function(theme)
   return {
-    meta = { i = icon.help, txt = "NORMAL", bg = theme.ansi[5], pad = 5 },
+    meta = { i = icon.help, txt = "HELP", bg = theme.ansi[5], pad = 5 },
     keys = {
       { "<ESC>", "PopKeyTable", "exit" },
       { "<C-S-A-Left>", hint_page(-1), "" },
       { "<C-S-A-Right>", hint_page(1), "" },
-
-      ---tabs
-      { "<C-Tab>", act.ActivateTabRelative(1), "next tab" },
-      { "<C-S-Tab>", act.ActivateTabRelative(-1), "prev tab" },
-
-      ---clipboard
-      { "<C-S-c>", act.CopyTo "Clipboard", "copy" },
-      { "<C-S-v>", act.PasteFrom "Clipboard", "paste" },
-
-      ---UI
-      { "<C-S-f>", act.Search "CurrentSelectionOrEmptyString", "search" },
-      { "<C-S-k>", act.ClearScrollback "ScrollbackOnly", "clear scrollback" },
-      { "<C-S-l>", act.ShowDebugOverlay, "debug overlay" },
-      { "<C-S-n>", act.SpawnWindow, "new window" },
-      { "<C-S-p>", act.ActivateCommandPalette, "command palette" },
-      { "<C-S-r>", act.ReloadConfiguration, "reload config" },
-      { "<C-S-t>", act.SpawnTab "CurrentPaneDomain", "new pane" },
-      {
-        "<C-S-u>",
-        act.CharSelect {
-          copy_on_select = true,
-          copy_to = "ClipboardAndPrimarySelection",
-        },
-        "char select",
-      },
-      { "<C-S-w>", act.CloseCurrentTab { confirm = true }, "close tab" },
-      { "<C-S-z>", act.TogglePaneZoomState, "toggle zoom" },
-      { "<PageUp>", act.ScrollByPage(-1), "" },
-      { "<PageDown>", act.ScrollByPage(1), "" },
-      { "<C-S-Insert>", act.PasteFrom "PrimarySelection", "" },
-      { "<C-Insert>", act.CopyTo "PrimarySelection", "" },
-      { "<C-S-Space>", act.QuickSelect, "quick select" },
-
-      ---quick split and nav
-      { '<C-S-">', act.SplitHorizontal { domain = "CurrentPaneDomain" }, "vsplit" },
-      { "<C-S-%>", act.SplitVertical { domain = "CurrentPaneDomain" }, "hsplit" },
-      { "<C-M-h>", act.ActivatePaneDirection "Left", "move left" },
-      { "<C-M-j>", act.ActivatePaneDirection "Down", "move down" },
-      { "<C-M-k>", act.ActivatePaneDirection "Up", "move up" },
-      { "<C-M-l>", act.ActivatePaneDirection "Right", "move right" },
-
-      ---key-table entry points
-      M.help:activate("<leader>h", "help mode", { one_shot = true }),
-      M.window:activate("<leader>w", "window mode"),
-      M.font:activate("<leader>f", "font mode"),
-      M.copy:activate("<leader>c", "copy mode"),
-      M.search:activate("<leader>s", "search mode"),
+      tunpack(M.global()),
     },
   }
 end) -- }}}
@@ -243,6 +205,90 @@ M.lantern = key.mode("lantern_mode", function(theme)
     },
   }
 end) -- }}}
+
+-- Actions that register callbacks, made once per config load: the help
+-- mode's definition can be resolved again while the bar draws.
+local actions
+local function global_actions()
+  if not actions then
+    local harbor = require("harbor.api").action
+    actions = {
+      pick = harbor.pick(),
+      previous = harbor.previous(),
+      quit = harbor.quit(),
+      jetpack = require("jetpack.api").action.open(),
+    }
+  end
+  return actions
+end
+
+---The global bindings, as new entry tables on every call: bound by
+---mappings/default.lua and listed by the help mode.
+---@return table[]
+function M.global()
+  local a = global_actions()
+  local list = {
+    { "<C-Tab>", act.ActivateTabRelative(1), "next tab" },
+    { "<C-S-Tab>", act.ActivateTabRelative(-1), "prev tab" },
+    { "<M-CR>", act.ToggleFullScreen, "fullscreen" },
+
+    -- ── Clipboard ───────────────────────────────────────────────────────────
+    { "<C-S-c>", act.CopyTo "Clipboard", "copy" },
+    { "<C-S-v>", act.PasteFrom "Clipboard", "paste" },
+    { "<C-S-Insert>", act.PasteFrom "PrimarySelection", "" },
+    { "<C-Insert>", act.CopyTo "PrimarySelection", "" },
+
+    -- ── UI ──────────────────────────────────────────────────────────────────
+    { "<C-S-f>", act.Search "CurrentSelectionOrEmptyString", "search" },
+    { "<C-S-k>", act.ClearScrollback "ScrollbackOnly", "clear scrollback" },
+    { "<C-S-l>", act.ShowDebugOverlay, "debug overlay" },
+    { "<C-S-p>", act.ActivateCommandPalette, "command palette" },
+    { "<C-S-r>", act.ReloadConfiguration, "reload config" },
+    { "<C-S-z>", act.TogglePaneZoomState, "toggle zoom" },
+    { "<C-S-Space>", act.QuickSelect, "quick select" },
+    -- Shifted, as WezTerm's defaults: bare PageUp/PageDown belong to the
+    -- program in the pane (less, nvim, htop).
+    { "<S-PageUp>", act.ScrollByPage(-1), "" },
+    { "<S-PageDown>", act.ScrollByPage(1), "" },
+
+    { "<C-S-n>", act.SpawnWindow, "new window" },
+    { "<C-S-t>", act.SpawnTab "CurrentPaneDomain", "new tab" },
+    { "<C-S-w>", act.CloseCurrentTab { confirm = true }, "close tab" },
+    { "<S-M-t>", act.ShowLauncherArgs(M.launcher), "launcher" },
+    {
+      "<C-S-u>",
+      act.CharSelect { copy_on_select = true, copy_to = "ClipboardAndPrimarySelection" },
+      "char select",
+    },
+
+    { '<C-S-">', act.SplitHorizontal { domain = "CurrentPaneDomain" }, "vsplit" },
+    { "<C-S-%>", act.SplitVertical { domain = "CurrentPaneDomain" }, "hsplit" },
+    { "<C-M-h>", act.ActivatePaneDirection "Left", "move left" },
+    { "<C-M-j>", act.ActivatePaneDirection "Down", "move down" },
+    { "<C-M-k>", act.ActivatePaneDirection "Up", "move up" },
+    { "<C-M-l>", act.ActivatePaneDirection "Right", "move right" },
+
+    M.help:activate("<leader>h", "help mode", { one_shot = true }),
+    M.window:activate("<leader>w", "window mode"),
+    M.font:activate("<leader>f", "font mode"),
+    M.copy:activate("<leader>c", "copy mode"),
+    M.search:activate("<leader>s", "search mode"),
+    M.lantern:activate("<leader>p", "lantern mode", { one_shot = true }),
+
+    -- ── Harbor ──────────────────────────────────────────────────────────────
+    { "<leader>o", a.pick, "harbor picker" },
+    { "<leader>b", a.previous, "previous workspace" },
+    { "<C-S-q>", a.quit, "save workspaces and quit" },
+
+    -- ── Jetpack ─────────────────────────────────────────────────────────────
+    { "<leader>j", a.jetpack, "jetpack picker" },
+  }
+  -- ── Tab activation via Shift+F1 to Shift+F24 ──────────────────────────────
+  for i = 1, 24 do
+    list[#list + 1] = { "<S-F" .. i .. ">", act.ActivateTab(i - 1), "activate tab " .. i }
+  end
+  return list
+end
 
 function M.all()
   return {

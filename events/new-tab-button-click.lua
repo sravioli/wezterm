@@ -8,11 +8,9 @@ wt.on("new-tab-button-click", function(window, pane, button, default_action)
   end
 
   if default_action and button == "Right" then
+    -- The launcher <S-M-t> opens, required here: events load before mappings.
     window:perform_action(
-      wt.action.ShowLauncherArgs {
-        title = "  Select/Search:",
-        flags = "FUZZY|LAUNCH_MENU_ITEMS|DOMAINS",
-      },
+      wt.action.ShowLauncherArgs(require("mappings.modes").launcher),
       pane
     )
   end
