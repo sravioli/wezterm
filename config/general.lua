@@ -35,15 +35,13 @@ if fs.is_win then
     {
       name = "WSL:Ubuntu",
       distribution = "Ubuntu",
-      username = "sravioli",
       default_cwd = "~",
       default_prog = { "bash", "-i", "-l" },
     },
     {
       name = "WSL:Alpine",
       distribution = "Alpine",
-      username = "sravioli",
-      default_cwd = "/home/sravioli",
+      default_cwd = "~",
     },
   }
 end

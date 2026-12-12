@@ -13,12 +13,7 @@ local Opts = require("opts").utils.config ---@class Opts.Utils.Config
 ---
 ---@class Configuration
 ---@field public modules table[] Ordered list of configuration modules to merge.
----@field public log     Log     Logger for the configuration utility.
-local M = {
-  modules = {},
-  log = require("warp.api").log.new "Config",
-}
-M.__index = M
+local M = { modules = {} }
 
 ---Clear the module load queue.
 ---@return table self
@@ -33,13 +28,10 @@ end
 function M:add(name_or_module)
   local spec = name_or_module
 
+  -- No pcall: a failing module (a bad override value, a typo) must stop the
+  -- load, not drop every setting in that module with only a log line.
   if type(spec) == "string" then
-    local ok, result = pcall(require, spec)
-    if not ok then
-      M.log:error("Could not load module: %s. Stacktrace:\n" .. result, spec)
-      return self
-    end
-    spec = result
+    spec = require(spec)
   end
 
   if type(spec) == "function" then
@@ -69,14 +61,12 @@ function M:init()
   if Opts.builder.enabled then
     if wt.config_builder then
       local builder = wt.config_builder()
+      -- Before the copy: strict mode only checks assignments made after it.
+      if Opts.builder.strict_mode then
+        builder:set_strict_mode(true)
+      end
       for k, v in pairs(final_config) do
         builder[k] = v
-      end
-
-      if Opts.builder.strict_mode then
-        pcall(function()
-          builder:set_strict_mode(true)
-        end)
       end
       return builder
     end
