@@ -30,7 +30,9 @@
 # and write access to /dev/uinput): no WezTerm action turns the leader on.
 # responsive stays narrow to show the hints paging. widths is the normal bar at
 # several widths, stacked: each module drops to a shorter form as the window
-# narrows. stock is WezTerm's own tab bar, at the widest of those widths.
+# narrows. stock is the same tabs at 105 columns with a fixed right status in
+# place of mosaic's, and four tabs: the tabs keep their room and the status is
+# cut off wherever they end.
 #
 # Settings (environment): SHOT_COLS (120; 140 for the mode bars before they
 # widen to the screen, 100 for responsive), SHOT_ROWS (36), SHOT_DELAY (seconds to
@@ -86,7 +88,7 @@ PY
 shoot() { # scene kanagawa-scheme file-name
   local dir="$repo/.github/assets/$1" cols=${SHOT_COLS:-} bar='' tmp w h ok=''
   case "$1" in
-    stock) cols=${cols:-160} bar=1 ;;
+    stock) cols=${cols:-105} bar=1 ;;
     responsive) cols=${cols:-100} bar=1 ;;
     widths) bar=1 ;;
     mode_*) cols=${cols:-140} bar=1 ;;
