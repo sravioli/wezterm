@@ -128,9 +128,13 @@ local function commands()
   }
 end
 
+-- Built once per config load: each `action_callback` registers an event
+-- handler, so building the list on every palette open would pile them up.
+local COMMANDS = commands()
+
 local function register_commands()
   chord.command.clear()
-  chord.command.register_many(commands())
+  chord.command.register_many(COMMANDS)
 end
 
 local function command_palette_options()
@@ -204,7 +208,8 @@ end
 ---@return table ribbon layout
 function chord.leader_hint_layout(width, theme, accent)
   local ribbon = require("warp.api").ribbon
-  local bg, fg = tostring(theme.tab_bar.background), tostring(theme.foreground)
+  local bg = tostring((theme.tab_bar or {}).background or theme.background)
+  local fg = tostring(theme.foreground)
   local dim = theme.brights and tostring(theme.brights[1]) or fg
   accent = tostring(accent)
   local cw = wt.column_width
@@ -329,7 +334,7 @@ end
 ---@return table[]
 function chord.palette_commands()
   local entries = {}
-  for _, cmd in ipairs(commands()) do
+  for _, cmd in ipairs(COMMANDS) do
     entries[#entries + 1] = { brief = cmd.label, icon = cmd.icon, action = cmd.action }
   end
   return entries
