@@ -1,7 +1,7 @@
 # wezterm-types gaps
 
 This page lists places where
-[gonstoll/wezterm-types](https://github.com/gonstoll/wezterm-types) does not
+[DrKJeff16/wezterm-types](https://github.com/DrKJeff16/wezterm-types) does not
 match the WezTerm API that this config and the `.wz` plugins use. The check used
 `bba4eac`, upstream `main` as of 2025-06-19. Each entry is a candidate upstream
 contribution. Remove an entry once the fix ships in wezterm-types.
