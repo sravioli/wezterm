@@ -1,13 +1,11 @@
-local Utils = require "utils"
-local color = Utils.fn.color
-
----@diagnostic disable-next-line: undefined-field
-local G = require("wezterm").GLOBAL
+local Opts = require("opts").config ---@class Opts.Config
 
 local Config = {}
 
-Config.color_schemes = color.get_schemes()
-Config.color_scheme = color.get_scheme()
+require("kanagawa.api").apply_to_config(
+  Config,
+  require("utils.overrides").plugin("kanagawa", { scheme = "wave" })
+)
 
 local theme = Config.color_schemes[Config.color_scheme]
 
@@ -16,7 +14,7 @@ Config.background = {
     source = { Color = theme.background },
     width = "100%",
     height = "100%",
-    opacity = G.opacity or 1,
+    opacity = Opts.color.opacity,
   },
 }
 
@@ -83,7 +81,5 @@ Config.skip_close_confirmation_for_processes_named = {
   "powershell.exe",
 }
 Config.window_close_confirmation = "AlwaysPrompt"
-
-color.set_tab_button(Config, theme)
 
 return Config

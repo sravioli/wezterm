@@ -1,6 +1,15 @@
-# My wezterm config
+# sravioli/wezterm
 
-![Configuration showcase](./imgs/showcase.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/showcase/light.png">
+  <img alt="Configuration showcase" src="./assets/showcase/dark.png">
+</picture>
+
+A modular [WezTerm](https://wezfurlong.org/wezterm/) configuration built from
+small plugins: a responsive status bar, Vim-style modal keybindings,
+interactive pickers, and an override system for local changes.
+[jetpack.wz](https://github.com/sravioli/jetpack.wz) installs the plugins and
+pins each one to a release.
 
 > [!IMPORTANT]
 >
@@ -11,383 +20,334 @@
 
 > [!NOTE]
 >
-> Requirements:
+> **Requirements:**
 >
-> - [Wezterm _**nightly**_](https://wezfurlong.org/wezterm/installation.html)
-> - [Fira Code NerdFont](https://www.nerdfonts.com).
-> - [Monaspace Radon](https://github.com/githubnext/monaspace/releases/latest)
-> - [Monaspace Krypton](https://github.com/githubnext/monaspace/releases/latest)
+> - [WezTerm **nightly**](https://wezfurlong.org/wezterm/installation.html)
+> - `git` on `PATH`: the first launch clones the plugins
+> - [Fira Code NerdFont](https://www.nerdfonts.com)
+> - [Monaspace Radon](https://github.com/githubnext/monaspace/releases/latest),
+>   [Monaspace Argon](https://github.com/githubnext/monaspace/releases/latest),
+>   and [Monaspace Krypton](https://github.com/githubnext/monaspace/releases/latest)
 
-1. **Backup any old config**:
+1. **Backup any old config:**
 
     ~~~sh
-    # on Linux
+    # Linux / macOS
     mv ~/.config/wezterm ~/.config/wezterm.bak
     ~~~
 
     ~~~powershell
-    # on Windows
-    Move-Item $env:HOME/.config/wezterm $env:HOME/.config/wezterm.bak
+    # Windows (PowerShell)
+    Move-Item $env:USERPROFILE/.config/wezterm $env:USERPROFILE/.config/wezterm.bak
     ~~~
 
 2. **Clone the repo:**
 
     ~~~sh
-    # on Linux
+    # Linux / macOS
     git clone https://github.com/sravioli/wezterm.git ~/.config/wezterm
     ~~~
 
     ~~~powershell
-    # on Windows
-    git clone https://github.com/sravioli/wezterm.git $env:HOME/.config/wezterm
+    # Windows (PowerShell)
+    git clone https://github.com/sravioli/wezterm.git "$env:USERPROFILE/.config/wezterm"
     ~~~
 
-3. **Done** 🎉.
+3. **Launch WezTerm.** The first launch clones every plugin into
+   `$XDG_DATA_HOME/wezterm/jetpack` (default `~/.local/share/wezterm/jetpack`),
+   at the commits in `jetpack-lock.json`. Then press `Ctrl+Space` then `?` to
+   see every keybinding, grouped by mode.
+
+> [!TIP]
+>
+> See the [Platform Setup](https://github.com/sravioli/wezterm/wiki/Platform-Setup)
+> wiki page for WSL, SSH, and GPU configuration details.
 
 ## Features
 
-### Flexible status bar
+### Responsive status bar
 
-<https://github.com/user-attachments/assets/d8bd96f1-53d6-4fb0-9771-53ca8ecd604b>
+[mosaic.wz](https://github.com/sravioli/mosaic.wz) draws the status and tab
+bars with its powerline preset. The bar fits the window: as it narrows, each
+module gives up detail before the bar gives up a module. Here is the same bar at
+160, 110, 80 and 55 columns:
 
-> [!NOTE]
->
-> Compare to the stock wezterm status bar
->
-> ![Showcase of the stock wezterm status bar](./imgs/showcase-stock-statusbar.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/widths/light.png">
+  <img alt="The status bar at four window widths" src="./assets/widths/dark.png">
+</picture>
 
-The status bar is flexile and responsive.  This ensures that important
-information is always visible and/or adapts gracefully to changes in the
-terminal size.
+The clock drops the weekday, then the date. At 80 columns the cwd shrinks to
+its icon. At 55 the hostname does too, and the clock and battery make room.
+Each module tries its full form, then its shorter variants, its text alone, its
+icon alone and a truncated text. It hides only when it is allowed to. The
+layout keeps the combination that shows the most. In a mode, the cwd and
+hostname step aside for the mode's key hints.
 
-The status bar attempts to display the most detailed version of each status
-bar element.  If space is insufficient, it falls back to shorter versions or
-omits the element entirely.
+On the left are the leader indicator, `ZOOM` while a pane is zoomed, the
+workspace, the Harbor session and the active chord mode. On the right are the
+key hints for the active mode, then cwd, hostname, clock and battery.
 
-Elements from Right-to-Left:
+Change the layout, position or preset with `plugins.mosaic` in an override
+file (see [Customization](#customization)).
 
-1. Battery:
-   - icon and percentage
-   - percentage only
-   - icon only
-2. Datetime (using Rust [chrono strftime](https://docs.rs/chrono/0.4.19/chrono/format/strftime/index.html) syntax):
-   - `"%a %b %-d %H:%M"` (eg. `Thu Aug 1 19:30`)
-   - `"%d/%m %R"` (eg. `01/08 19:30`)
-   - `"%R"`  (eg. `19:30`)
-3. Hostname:
-   - hostname
-   - hostname initial only
-4. Current working directory (cwd):
-   - full cwd
-   - cwd with directories shortened at four letters
-   - cwd with directories shortened at one letter
+For comparison, the image below shows the same tabs at 105 columns with a
+fixed right status in place of mosaic's. This config had that status before
+mosaic. WezTerm gives the tabs their room first, so each new tab cuts the status
+off wherever they end.
 
-### Picker
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
+  <img alt="Four tabs at 105 columns with a fixed right status, cut off mid-segment" src="./assets/stock/dark.png">
+</picture>
 
-The picker utility class simplify the use of the builtin
-[`wezterm.action.InputSelector`](https://wezfurlong.org/wezterm/config/lua/keyassignment/InputSelector.html).
+### Modal modes with guided prompts
 
-Creating a new picker is easy, only the two following fields must be specified if
-you agree with the default settings.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_leader/light.png">
+  <img alt="Leader hints: every leader binding while the leader is held" src="./assets/mode_leader/dark.png">
+</picture>
 
-~~~lua
-local Picker = require("utils").class.picker
+Six modal tables provide inline key hints through
+[chord.wz](https://github.com/sravioli/chord.wz). The leader key is
+`<C-Space>`. Use `<leader><Space>` to search every command and key binding,
+and `<leader>?` for the key help overlay, grouped by mode.
 
-return Picker.new {
-  title = "Font picker",
-  subdir = "fonts",
-}
-~~~
+| Leader combo | Mode | Description |
+|-------------|------|-------------|
+| `<leader>h` | Help | Hints for the global bindings, for one key |
+| `<leader>w` | Window | Pane splits, navigation, resize |
+| `<leader>f` | Font | Adjust font size interactively |
+| `<leader>c` | Copy | Vim-style text selection |
+| `<leader>s` | Search | Pattern matching and navigation |
+| `<leader>p` | [Lantern](https://github.com/sravioli/lantern.wz) | Pickers for theme, font, GPU, window, cursor, and tab styling |
 
-You can otherwise specify every field for more control.  After defining a picker
-you should add the choices in the specified subdirectory (eg.
-`./picker/assets/<subdir>/<file>.lua`).  The picker expects asset files to
-contain these two functions:
+Other leader bindings:
 
-~~~lua
----The wezterm window object
----@class wt.Window
+| Leader combo | Action |
+|-------------|--------|
+| `<leader>o` | [Harbor](https://github.com/sravioli/harbor.wz) workspace and session picker |
+| `<leader>b` | Previous workspace |
+| `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
 
----The wezterm Pane object
----@class wt.Pane
+While the leader is held, the bar lists every leader binding, as above. Modes
+come first as mnemonics, then the other bindings with as much of their
+description as fits.
 
----@alias PickList.Opts { window: wt.Window, pane: wt.Pane, id: string|nil, label: string|nil }
----@alias PickList.getReturn string|{ id: string|nil, label: string|table|nil }
-
----@class PickList
----@field get      fun(): PickList.getReturn
----@field activate fun(Config: table, opts: PickList.Opts): nil
-~~~
-
-For more documentation have a look at
-[./utils/class/picker.lua](../utils/class/picker.lua)
-
-Currently four picker are already implemented:
-
-1. Colorscheme picker
-   <details><summary>Click for image</summary>
-
-   ![Showcase of the colorscheme picker](./imgs/showcase-picker-colorscheme.png)
-   </details>
-2. Font picker
-   <details><summary>Click for image</summary>
-
-   ![Showcase of the font picker](./imgs/showcase-picker-font.png)
-   </details>
-3. Font size picker
-   <details><summary>Click for image</summary>
-
-   ![Showcase of the font size picker](./imgs/showcase-picker-font-size.png)
-   </details>
-4. Font leading picker
-   <details><summary>Click for image</summary>
-
-   ![Showcase of the font leading picker](./imgs/showcase-picker-font-leading.png)
-   </details>
-
-Feel free to implement any new picker, [contributions](./contributing.md)
-are welcome!
-
-### Mode indicator with modal prompts
-
-![Showcase help mode with prompts](./imgs/showcase-mode-help.png)
-
-![Showcase window mode with prompts](./imgs/showcase-mode-window.png)
-
-![Showcase search mode with prompts](./imgs/showcase-mode-search.png)
-
-![Showcase copy mode with prompts](./imgs/showcase-mode-copy.png)
-
-![Showcase font mode with prompts](./imgs/showcase-mode-font.png)
-
-![Showcase pick mode with prompts](./imgs/showcase-mode-pick.png)
-
-The mode indicator highlights the current operationsl mode of the terminal.
-mode is represented by a distinct label and background color, providing a clear
-visual cue.  The mode indicator is positioned on the left side of the tab bar.
-
-When a mode is activated, it shows a series of prompts to guide the user on
-available commands. Each prompt includes a key and its description, styled
-colors and fonts.
-
-As for the status-bar, the prompt length gets calculated to ensure it fits within
-the available space, then each prompt is formatted with a key (or list of keys)
-enclosed in angle brackets (`<key>`) and followed by its description in
-italicized text.
-
-![Showcase responsiveness of prompts](./imgs/showcase-modal-responsiveness.png)
-
-<!--{{{1 MODES KEYMAPS -->
-
-<!-- {{{2 COPY MODE-->
 <details>
-  <summary><strong>copy-mode</strong></summary>
+<summary>See the command, Harbor and jetpack pickers</summary>
 
-  | Key       | Action                                   |
-  | --------- | ---------------------------------------- |
-  | `<ESC>`   | Exit copy mode                           |
-  | `<Tab>`   | Jump word forward                        |
-  | `<S-Tab>` | Jump word backward                       |
-  | `<CR>`    | Jump to start of next line               |
-  | `<Space>` | Set selection mode to cell               |
-  | `0`       | Jump to start of line                    |
-  | `$`       | Jump to end of line content              |
-  | `^`       | Jump to start of line content            |
-  | `,`       | Jump again backward                      |
-  | `;`       | Jump again                               |
-  | `F`       | Jump backward (prev char off)            |
-  | `f`       | Jump forward (prev char off)             |
-  | `T`       | Jump backward (prev char on)             |
-  | `t`       | Jump forward (prev char on)              |
-  | `G`       | Jump to scrollback bottom                |
-  | `g`       | Jump to scrollback top                   |
-  | `h`       | Move left                                |
-  | `j`       | Move down                                |
-  | `k`       | Move up                                  |
-  | `l`       | Move right                               |
-  | `H`       | Jump to viewport top                     |
-  | `L`       | Jump to viewport bottom                  |
-  | `M`       | Jump to viewport middle                  |
-  | `V`       | Set selection mode to line               |
-  | `v`       | Set selection mode to cell               |
-  | `<C-v>`   | Set selection mode to block              |
-  | `O`       | Jump to selection other end (horizontal) |
-  | `o`       | Jump to selection other end              |
-  | `b`       | Jump backward word                       |
-  | `e`       | Jump forward word end                    |
-  | `w`       | Jump forward word                        |
-  | `<C-d>`   | Move by page down                        |
-  | `<C-u>`   | Move by page up                          |
-  | `y`       | Copy selection and exit                  |
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/command/light.png">
+  <img alt="Command picker" src="./assets/command/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/harbor/light.png">
+  <img alt="Harbor picker" src="./assets/harbor/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/jetpack/light.png">
+  <img alt="jetpack picker" src="./assets/jetpack/dark.png">
+</picture>
 
 </details>
-<!-- }}}  -->
 
-<!-- {{{2 SEARCH MODE -->
+The hints paginate when they do not fit. Window mode in a 100-column window
+shows page 1 of 5:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/responsive/light.png">
+  <img alt="Window mode hints in a narrow window, page 1 of 5" src="./assets/responsive/dark.png">
+</picture>
+
 <details>
-  <summary><strong>search-mode</strong></summary>
+<summary>See the hints of every mode</summary>
 
-  | Key                   | Action                   |
-  | --------------------- | ------------------------ |
-  | `<ESC>`               | Exit search mode         |
-  | `<CR>`                | Jump to prior match      |
-  | `<C-n>`/`<DownArrow>` | Jump to next match       |
-  | `<C-N>`/`<UpArrow>`   | Jump to prior match      |
-  | `<C-r>`               | Cycle match type         |
-  | `<C-u>`               | Clear search pattern     |
-  | `<PageUp>`            | Jump to prior match page |
-  | `<PageDown>`          | Jump to next match page  |
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_help/light.png">
+  <img alt="Help mode hints, pages 1 and 2" src="./assets/mode_help/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_window/light.png">
+  <img alt="Window mode hints" src="./assets/mode_window/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_search/light.png">
+  <img alt="Search mode hints" src="./assets/mode_search/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_copy/light.png">
+  <img alt="Copy mode hints" src="./assets/mode_copy/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_font/light.png">
+  <img alt="Font mode hints" src="./assets/mode_font/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_lantern/light.png">
+  <img alt="Lantern mode hints" src="./assets/mode_lantern/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mode_harbor/light.png">
+  <img alt="Harbor picker hints" src="./assets/mode_harbor/dark.png">
+</picture>
 
 </details>
-<!-- }}} -->
 
-<!-- FONT MODE {{{2 -->
+### Interactive pickers
+
+Built-in pickers wrap WezTerm's `InputSelector` through
+[lantern.wz](https://github.com/sravioli/lantern.wz):
+
+1. Colorscheme: nearly 30 themes, with a palette preview
+2. Font: 18 font families
+3. Font size: preset sizes
+4. Font leading: line spacing presets
+5. GPU: adapters from `wezterm.gui.enumerate_gpus()`
+6. Window opacity: background opacity presets
+7. Window padding: presets from compact to wide
+8. Cursor style: steady and blinking shapes
+9. Inactive pane opacity: dimming presets for unfocused panes
+10. Font ligatures: standard, discretionary or none
+11. Tab bar style: native, retro or powerline
+
+Startup uses WezTerm's automatic GPU selection unless Lantern restores a
+saved selection. Adapter discovery runs when the GPU picker opens, not while
+loading the base config. Legacy vendor-only selections require one discovery
+pass to migrate to an adapter descriptor. To keep an explicit adapter, select
+it in the GPU picker or set `webgpu_preferred_adapter` in a `config` function
+in `overrides/` (see `overrides/README.md`).
+
 <details>
-  <summary><strong>font-mode</strong></summary>
+<summary>See picker screenshots</summary>
 
-  | Key           | Action             |
-  | ------------- | ------------------ |
-  | `<ESC>`       | Exit font mode     |
-  | `+`           | Increase font size |
-  | `-`           | Decrease font size |
-  | `0`           | Reset font size    |
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_colorscheme/light.png">
+  <img alt="Colorscheme picker" src="./assets/picker_colorscheme/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_font/light.png">
+  <img alt="Font picker" src="./assets/picker_font/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_font_size/light.png">
+  <img alt="Font size picker" src="./assets/picker_font_size/dark.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/picker_font_leading/light.png">
+  <img alt="Font leading picker" src="./assets/picker_font_leading/dark.png">
+</picture>
 
 </details>
-<!-- }}} -->
 
-<!-- WINDOW MODE {{{2 -->
-<details>
-  <summary><strong>window-mode</strong></summary>
+### Vim-style keybindings
 
-  | Key               | Action                        |
-  | ----------------- | ----------------------------- |
-  | `<ESC>`           | Exit window mode              |
-  | `p`               | Pick pane                     |
-  | `x`               | Swap with active pane         |
-  | `q`               | Close current pane            |
-  | `o`               | Toggle pane zoom state        |
-  | `v`               | Split horizontal              |
-  | `s`               | Split vertical                |
-  | `h`/`<LeftArrow>` | Activate pane to the left     |
-  | `j`/`<DownArrow>` | Activate pane below           |
-  | `k`/`<UpArrow>`   | Activate pane above           |
-  | `l`/`<RightArrow>`| Activate pane to the right    |
-  | `<`               | Adjust pane size to the left  |
-  | `>`               | Adjust pane size to the right |
-  | `+`               | Adjust pane size upwards      |
-  | `-`               | Adjust pane size downwards    |
+More than 50 keybindings use Vim notation and
+[chord.wz](https://github.com/sravioli/chord.wz) translates them to WezTerm's
+native format. Global bindings live in `mappings/default.lua`, and modal tables
+live in `mappings/modes.lua`.
 
-</details>
-<!-- }}} -->
+```lua
+-- Vim syntax is automatically translated:
+"<C-S-a>"     -->  { key = "a", mods = "CTRL|SHIFT" }
+"<leader>w"   -->  { key = "w", mods = "LEADER" }
+"<M-CR>"      -->  { key = "Enter", mods = "ALT" }
+```
 
-<!-- PICK MODE {{{2 -->
-<details>
-  <summary><strong>pick-mode</strong></summary>
+## Plugins
 
-  | Key           | Action              |
-  | ------------- | ------------------- |
-  | `<ESC>`       | Exit pick mode      |
-  | `c`           | colorscheme picker  |
-  | `f`           | font picker         |
-  | `s`           | font size picker    |
-  | `l`           | font leading picker |
+`plugins.lua` is the jetpack spec: every plugin, the release range it may
+update within, and its default setup options. `jetpack-lock.json` records the
+exact commit of each one, so every machine loads the same code. Update from the
+jetpack picker (`<leader>j`). Its `undo` action goes back to the previous commits.
 
-</details>
-<!-- }}} -->
-<!--}}}-->
+| Plugin | Role |
+|--------|------|
+| [jetpack.wz](https://github.com/sravioli/jetpack.wz) | Installs, pins and updates the plugins below |
+| [warp.wz](https://github.com/sravioli/warp.wz) | Shared utilities: logging, status-bar text, paths, processes |
+| [warden.wz](https://github.com/sravioli/warden.wz) | Validates plugin options |
+| [chord.wz](https://github.com/sravioli/chord.wz) | Vim-notation keybindings and modal tables |
+| [lantern.wz](https://github.com/sravioli/lantern.wz) | Appearance pickers, persisted across restarts |
+| [harbor.wz](https://github.com/sravioli/harbor.wz) | Workspaces and saved sessions |
+| [mosaic.wz](https://github.com/sravioli/mosaic.wz) | Status and tab bars |
+| [memo.wz](https://github.com/sravioli/memo.wz) | Cache and persisted state |
+| [sigil.wz](https://github.com/sravioli/sigil.wz) | Process and file icons |
+| [stargaze.wz](https://github.com/sravioli/stargaze.wz) | Stars the plugins' GitHub repos. Off by default: see [Customization](#customization) |
+| [kanagawa](https://github.com/kanagawa-community/wezterm) | Default colorscheme |
 
-### Vim-style keymaps
+## Customization
 
-The `<leader>` (`LEADER` for wezterm) key is `<C-Space>` (Ctrl + Space).
+Put local changes in `overrides/*.lua`, never in tracked files, so `git pull`
+stays clean. One file can change this config's switches, any plugin's options,
+the plugin list itself, key bindings, and the final WezTerm config. See
+[`overrides/README.md`](../overrides/README.md) for the format.
 
-Key combinations try to follow the same conventions as Vim, with the added
-modifier of `W` that maps to the `SUPER`/`WINDOWS` key.
+stargaze.wz is off by default, because it stars the plugins' repos from your
+own GitHub account. To turn it on:
 
-Switching mode is made possibile using designated leader key combinations:
-`<leader>w` for window mode, `<leader>f` for font mode, `<leader>c` for copy mode,
-`<leader>p` for pick mode and `<leader>s` for search mode.
+```lua
+-- overrides/stargaze.lua
+return { spec = { { "sravioli/stargaze.wz", enabled = true } } }
+```
 
-Additional adjustments and bindings can be effortlessly incorporated to cater to
-individual preferences and requirements.  Adding or modifing existing keymaps is
-very easy: add (or remove) the desired keymap to the table in
-[./mappings/default.lua](../mappings/default.lua). The keymap will be
-automatically converted to Wezterm's syntax.
+## Upgrading from v6
 
-Usage example as follows:
+v7 replaces most in-house code with plugins. If you only cloned and pulled,
+`git pull` and a restart are enough: the first launch installs the plugins.
 
-~~~lua
-local act = require("wezterm").action
-local Config = { keys = {} } ---wezterm config table
+If you changed tracked files, use the migration script. It copies the config
+folder to `wezterm.v6-backup` and saves your changes as
+`overrides/v6-changes.patch`. It lists them in `overrides/v6.lua`, with where
+each one goes. Then it moves the checkout to v7, and it asks before it discards
+anything. It does not translate the changes: port them from `overrides/v6.lua`.
 
-require("utils.fn").key.map("<M-CR>", act.ToggleFullScreen, Config.keys)
+```sh
+git -C ~/.config/wezterm fetch origin
+bash <(git -C ~/.config/wezterm show origin/main:.github/scripts/migrate-v6.sh)
+```
 
-return Config
-~~~
+On Windows, run it from Git Bash. Where things moved:
 
-the previous mapping will be translated to:
+- Local edits to `config/`, `mappings/` or `events/` will conflict. Move
+  them into an `overrides/*.lua` file: plain options in `config`, keys in
+  `mappings`, plugin options in `plugins`.
+- Status bar: the in-house renderer and its module definitions are gone.
+  Configure [mosaic.wz](https://github.com/sravioli/mosaic.wz) through
+  `plugins.mosaic` instead.
+- Helpers: `utils/class/*`, `utils/fn.lua`, `utils/gpu.lua` and the
+  in-house picker, icon, logger and keymapper modules are gone. Require the
+  plugin instead (`require "chord.api"`, `require "sigil.api"`, ...).
+- GPU: startup uses WezTerm's own adapter selection instead of ranking
+  adapters. To keep a specific one, pick it with `<leader>p` or set
+  `webgpu_preferred_adapter` in an override's `config` function.
+- Logging: set the level with `log = { threshold = "DEBUG" }` in an
+  override file. The default is `INFO`.
 
-~~~lua
-{ key = "Enter", mods = "ALT", action = act.ToggleFullScreen }
-~~~
+## Learn more
 
-<!--{{{1 DEFAULT KEYMAPS-->
-<details>
-  <summary><strong>default keymaps</strong></summary>
+| Page | Description |
+|------|-------------|
+| [Keybindings](https://github.com/sravioli/wezterm/wiki/Keybindings) | All modal tables and default keymaps |
+| [Architecture](https://github.com/sravioli/wezterm/wiki/Architecture) | Project structure, load order, design patterns |
+| [Customization](https://github.com/sravioli/wezterm/wiki/Customization) | Override system, custom pickers, themes, keybindings |
+| [Recipes](https://github.com/sravioli/wezterm/wiki/Recipes) | Practical examples and tips |
+| [Troubleshooting](https://github.com/sravioli/wezterm/wiki/Troubleshooting) | FAQ and common issues |
+| [Platform Setup](https://github.com/sravioli/wezterm/wiki/Platform-Setup) | Windows, Linux, macOS specifics |
+| [Contributing](https://github.com/sravioli/wezterm/wiki/Contributing) | How to contribute |
 
-  | Key Combination | Action                                    |
-  | --------------- |------------------------------------------ |
-  | `<C-Tab>`       | Next Tab                                  |
-  | `<C-S-Tab>`     | Previous Tab                              |
-  | `<M-CR>`        | Toggle Fullscreen                         |
-  | `<C-S-c>`       | Copy to Clipboard                         |
-  | `<C-S-v>`       | Paste from Clipboard                      |
-  | `<C-S-f>`       | Search Current Selection or Empty String  |
-  | `<C-S-k>`       | Clear Scrollback Buffer                   |
-  | `<C-S-l>`       | Show Debug Overlay                        |
-  | `<C-S-n>`       | Spawn New Window                          |
-  | `<C-S-p>`       | Activate Command Palette                  |
-  | `<C-S-r>`       | Reload Configuration                      |
-  | `<C-S-t>`       | Spawn Tab in Current Pane Domain          |
-  | `<C-S-u>`       | Character Select (Copy to Clipboard)      |
-  | `<C-S-w>`       | Close Current Tab (with confirmation)     |
-  | `<C-S-z>`       | Toggle Pane Zoom State                    |
-  | `<PageUp>`      | Scroll Up by Page                         |
-  | `<PageDown>`    | Scroll Down by Page                       |
-  | `<C-S-Insert>`  | Paste from Primary Selection              |
-  | `<C-Insert>`    | Copy to Primary Selection                 |
-  | `<C-S-Space>`   | Quick Select                              |
-  | `<C-S-">`       | Split Horizontal (Current Pane Domain)    |
-  | `<C-S-%>`       | Split Vertical (Current Pane Domain)      |
-  | `<C-M-h>`       | Activate Pane Direction (Left)            |
-  | `<C-M-j>`       | Activate Pane Direction (Down)            |
-  | `<C-M-k>`       | Activate Pane Direction (Up)              |
-  | `<C-M-l>`       | Activate Pane Direction (Right)           |
-  | `<leader>w`     | Activate Window Mode                      |
-  | `<leader>f`     | Activate Font Mode                        |
-  | `<leader>c`     | Activate Copy Mode                        |
-  | `<leader>h`     | Activate Help Mode                        |
-  | `<leader>p`     | Activate Pick Mode                        |
-  | `<leader>s`     | Search Current Selection or Empty String  |
-  | `<S-F1>`        | Activate Tab 1                            |
-  | `<S-F2>`        | Activate Tab 2                            |
-  | `<S-F3>`        | Activate Tab 3                            |
-  | `<S-F4>`        | Activate Tab 4                            |
-  | `<S-F5>`        | Activate Tab 5                            |
-  | `<S-F6>`        | Activate Tab 6                            |
-  | `<S-F7>`        | Activate Tab 7                            |
-  | `<S-F8>`        | Activate Tab 8                            |
-  | `<S-F9>`        | Activate Tab 9                            |
-  | `<S-F10>`       | Activate Tab 10                           |
+## License
 
-</details>
-<!--}}}-->
+- Code in this repository is licensed under [GNU GPL v2.0](../LICENSE).
+- Documentation and other non-code assets are licensed under [CC BY-NC 4.0](../LICENSE-DOCS).
 
 ## Thanks
 
-- [@Wez](https://www.github.com/wez) of course, for the awesome terminal.
-- [@apredezdc](https://github.com/aperezdc/) for it's implementation of [lua-wcwidth](https://github.com/aperezdc/lua-wcwidth).
-- [@KevinSilvester](https://github.com/KevinSilvester) for his GPU adapter auto picker.
-- [@twilsoft](https://github.com/twilsoft) inspired the modal prompts with their [wezmode](https://github.com/twilsoft/wezmode) project.
-- [@akthe-at](https://github.com/akthe-at) for his contributions to the project.
+- [@Wez](https://www.github.com/wez) for the awesome terminal.
+- [@twilsoft](https://github.com/twilsoft) for inspiring the modal prompts with [wezmode](https://github.com/twilsoft/wezmode).
+- [@KevinSilvester](https://github.com/KevinSilvester) for the GPU adapter auto picker that v6 used.
 
-<!-- vim: set fdm=marker fdl=1 -->
+And everyone who contributed to this config:
+
+<a href="https://github.com/sravioli/wezterm/graphs/contributors">
+  <img alt="Contributors" src="https://contrib.rocks/image?repo=sravioli/wezterm">
+</a>

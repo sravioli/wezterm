@@ -1,8 +1,74 @@
-local Config = require("utils.class.config"):new()
+-- jetpack loads from its own clone, pinned in jetpack-lock.json like every other
+-- plugin; it installs the rest and redirects every later `wezterm.plugin.require`
+-- to their pinned clones. The clone and `setup` run git, which needs the config's
+-- own coroutine: not inside a `require`.
+local wt = require "wezterm" ---@class Wezterm
+-- jetpack's own default root (jetpack/config.lua `default_root`), so jetpack
+-- loads from the clone it manages.
+local windows = string.sub(package.config, 1, 1) == "\\"
+local data
+if windows then
+  data = os.getenv "LOCALAPPDATA" or os.getenv "APPDATA"
+else
+  data = os.getenv "XDG_DATA_HOME"
+end
+data = data or (wt.home_dir .. (windows and "/AppData/Local" or "/.local/share"))
+local jetpack_dir = data:gsub("\\", "/"):gsub("/+$", "")
+  .. "/wezterm/jetpack/sravioli__jetpack.wz"
+local f = io.open(jetpack_dir .. "/plugin/init.lua")
+if f then
+  f:close()
+else
+  local ok, _, err = wt.run_child_process {
+    "git",
+    "clone",
+    "--branch",
+    "0.4.0",
+    "https://github.com/sravioli/jetpack.wz",
+    jetpack_dir,
+  }
+  if not ok then
+    error("jetpack bootstrap: git clone failed: " .. tostring(err))
+  end
+end
+package.path = jetpack_dir
+  .. "/plugin/?.lua;"
+  .. jetpack_dir
+  .. "/plugin/?/init.lua;"
+  .. package.path
 
-require "events.update-status"
-require "events.format-tab-title"
-require "events.new-tab-button-click"
-require "events.augment-command-palette"
+-- Only reads the override files; nothing is applied here. They are read first
+-- because the spec and every plugin setup need them, and each value is merged
+-- over the defaults where it is used, so the overrides always win.
+local overrides = require "utils.overrides"
+overrides.load()
 
-return Config:add("config"):add "mappings"
+local jetpack = require "jetpack.api"
+jetpack.setup(overrides.plugin("jetpack", { spec = overrides.spec(require "plugins") }))
+
+require "events"
+
+local chord = require "utils.chord" ---@class Chord
+
+---@class Configuration
+local config = require("config")
+  :add(require "mappings.default")
+  :add(require("mappings.modes").config)
+  :init()
+
+-- Before harbor's `apply_to_config`, which jetpack runs below.
+chord.use_harbor_status_hints()
+-- Runs the specs' `config` (plugins.lua) in order: lantern, harbor, mosaic.
+jetpack.apply_to_config(config)
+
+for _, mappings in ipairs(overrides.list "mappings") do
+  chord.apply_overrides(config, mappings)
+end
+
+chord.apply(config)
+
+for _, configure in ipairs(overrides.list "config") do
+  configure(config)
+end
+
+return config

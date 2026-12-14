@@ -1,6 +1,6 @@
 ---
 name: ci
-run-name: Perform release from latest tag
+run-name: Release ${{ github.ref_name }}
 
 permissions:
   contents: write
@@ -15,37 +15,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout main
-        uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - run: >-
-          git config user.name github-actions;
-          git config user.email github-actions@github.com;
-          git config --global user.email github-actions@github.com;
-          git config --global user.name github-actions;
-
-      - name: Fetch latest tag
-        run: >-
-          echo "LATEST_TAG=$(git describe --tags `git rev-list --tags --max-count=1`)"
-          >> "$GITHUB_ENV"
-
-      - name: SemVer release
+      # Installs cog, which the changelog step needs.
+      - name: Install cocogitto
         uses: cocogitto/cocogitto-action@v3.5
-        id: relase
 
+      # The tag that triggered this run, not the newest tag by date: a backport
+      # tag must not rewrite the latest release.
       - name: Generate changelog
         run: >-
-          cog changelog --at ${{env.LATEST_TAG }} --template
+          cog changelog --at "${{ github.ref_name }}" --template
           remote > GITHUB_CHANGELOG.md
 
-      - name: print
-        run: echo ${{ env.LATEST_TAG }}
-
       - name: Upload github release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           body_path: GITHUB_CHANGELOG.md
-          tag_name: ${{ env.LATEST_TAG }}
-
+          tag_name: ${{ github.ref_name }}

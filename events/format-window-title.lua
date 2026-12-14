@@ -1,11 +1,17 @@
----@module "events.augment-window-title"
----@author sravioli
----@license GNU-GPLv3
+---@module "events.format-window-title"
 
-local wt = require "wezterm"
-local fs = require("utils.fn").fs
+local warp = require "warp.api" ---@class Warp.Api
+local fs = warp.filesystem ---@class Warp.FileSystem
+local wt = require "wezterm" ---@class Wezterm
 
-wt.on("format-window-title", function(tab, pane, tabs, _, _)
+---@param tab TabInformation
+---@param pane PaneInformation
+---@param tabs MuxTabObj[]
+---@param _panes Pane[]
+---@param _config Config
+---@return string
+---@diagnostic disable-next-line: unused-local
+wt.on("format-window-title", function(tab, pane, tabs, _panes, _config)
   local zoomed = ""
   if tab.active_pane.is_zoomed then
     zoomed = "[Z] "
@@ -19,12 +25,11 @@ wt.on("format-window-title", function(tab, pane, tabs, _, _)
   ---tab title
   local title = fs.basename(pane.title):gsub("%.exe%s?$", "")
 
-  local proc = pane.foreground_process_name
-  if proc:find "nvim" then
-    proc = proc:sub(proc:find "nvim")
-  end
-  if proc == "nvim" or title == "cmd" then
-    local cwd, _ = fs.basename(pane.current_working_dir.file_path)
+  -- Same check as utils/tab-title.lua: the process itself is nvim(.exe).
+  local proc = fs.basename(pane.foreground_process_name or ""):lower():gsub("%.exe$", "")
+  if proc == "nvim" then
+    local cwd_uri = pane.current_working_dir
+    local cwd = cwd_uri and fs.basename(cwd_uri.file_path) or ""
     title = ("Neovim (dir: %s)"):format(cwd)
   end
 

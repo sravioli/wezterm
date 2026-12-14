@@ -1,15 +1,17 @@
-local Icons = require "utils.class.icon"
-local fs = require("utils.fn").fs
+local warp = require "warp.api" ---@class Warp.Api
+local fs = warp.filesystem ---@class Warp.FileSystem
+
+local sigil = require "sigil.api" ---@class Sigil.Api
 
 local Config = {}
 
-if fs.platform().is_win then
+if fs.is_win then
   Config.default_prog =
     { "pwsh", "-NoLogo", "-ExecutionPolicy", "RemoteSigned", "-NoProfileLoadTime" }
 
   Config.launch_menu = {
     {
-      label = Icons.Progs["pwsh.exe"] .. " PowerShell V7",
+      label = sigil.icon "pwsh.exe" .. " PowerShell V7",
       args = {
         "pwsh",
         "-NoLogo",
@@ -20,12 +22,12 @@ if fs.platform().is_win then
       cwd = "~",
     },
     {
-      label = Icons.Progs["pwsh.exe"] .. " PowerShell V5",
+      label = sigil.icon "pwsh.exe" .. " PowerShell V5",
       args = { "powershell" },
       cwd = "~",
     },
     { label = "Command Prompt", args = { "cmd.exe" }, cwd = "~" },
-    { label = Icons.Progs["git"] .. " Git bash", args = { "sh", "-l" }, cwd = "~" },
+    { label = sigil.icon "git" .. " Git bash", args = { "sh", "-l" }, cwd = "~" },
   }
 
   -- ref: https://wezfurlong.org/wezterm/config/lua/WslDomain.html
@@ -33,20 +35,18 @@ if fs.platform().is_win then
     {
       name = "WSL:Ubuntu",
       distribution = "Ubuntu",
-      username = "sravioli",
       default_cwd = "~",
       default_prog = { "bash", "-i", "-l" },
     },
     {
       name = "WSL:Alpine",
       distribution = "Alpine",
-      username = "sravioli",
-      default_cwd = "/home/sravioli",
+      default_cwd = "~",
     },
   }
 end
 
-Config.default_cwd = fs.home()
+Config.default_cwd = fs.home
 
 -- ref: https://wezfurlong.org/wezterm/config/lua/SshDomain.html
 Config.ssh_domains = {}

@@ -69,7 +69,6 @@ post_bump_hooks = ["git push origin {{version}}", "git push"]
 [commit_types]
 chore = { changelog_title = "Misc", omit_from_changelog = true }
 hotfix = { changelog_title = "Hotfixes" }
-release = { changelog_title = "Releases" }
 
 
 # ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~   Changelog ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
@@ -105,4 +104,4 @@ owner = "sravioli"
 authors = [{ signature = "Simone Fidanza", username = "sravioli" }]
 
 
-[packages]
+# [packages]
