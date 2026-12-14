@@ -162,7 +162,7 @@ M.window = key.mode("window_mode", function(theme)
 
       ---resize
       { "<", act.AdjustPaneSize { "Left", 2 }, "resize ←" },
-      { "<S->>", act.AdjustPaneSize { "Right", 2 }, "resize →" },
+      { "<S-gt>", act.AdjustPaneSize { "Right", 2 }, "resize →" },
       { "+", act.AdjustPaneSize { "Up", 2 }, "resize ↑" },
       { "-", act.AdjustPaneSize { "Down", 2 }, "resize ↓" },
     },
