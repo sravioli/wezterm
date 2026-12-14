@@ -37,7 +37,7 @@ Describe any test, lint, manual smoke, or config reload check added or performed
 - [ ] Potentially breaking
 - [ ] Breaking
 
-If this changes behavior intentionally, explain why the new behavior is correct.
+If this changes behavior intentionally, explain why the new behavior is right.
 
 ### Checklist
 

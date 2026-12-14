@@ -5,7 +5,7 @@ Thanks for taking the time to contribute.
 
 This guide explains how to ask questions, report bugs, suggest changes, and
 submit code or documentation updates. Read the section that matches the work you
-want to do before opening an issue or pull request.
+want to do before you open an issue or pull request.
 
 > If you like the project but do not have time to contribute, you can still help:
 > - Star the project
@@ -31,9 +31,9 @@ want to do before opening an issue or pull request.
 
 ## Code of Conduct
 
-This project and everyone participating in it is governed by the
-[sravioli/wezterm Code of Conduct](https://github.com/sravioli/wezterm/blob/main/.github/code_of_conduct.md).
-By participating, you are expected to uphold this code. Please report unacceptable behavior
+The [sravioli/wezterm Code of Conduct](https://github.com/sravioli/wezterm/blob/main/.github/code_of_conduct.md)
+applies to this project and to everyone who participates in it. If you
+participate, we expect you to uphold this code. Please report unacceptable behavior
 privately through [GitHub's security advisories](https://github.com/sravioli/wezterm/security/advisories/new).
 
 
@@ -43,13 +43,13 @@ privately through [GitHub's security advisories](https://github.com/sravioli/wez
 
 Before you ask a question, search existing
 [issues](https://github.com/sravioli/wezterm/issues). If an issue already
-covers the topic but needs more detail, add your question there. It is also
-worth checking the WezTerm documentation and search results first.
+covers the topic but needs more detail, add your question there. It also helps
+to check the WezTerm documentation and search results first.
 
 If you still need help:
 
 - Open an [Issue](https://github.com/sravioli/wezterm/issues/new).
-- Provide as much context as you can about what you're running into.
+- Provide as much context as you can about the problem.
 - Provide your WezTerm version (`wezterm --version`), OS, and any relevant details about your environment.
 
 Someone will follow up when they can.
@@ -65,7 +65,7 @@ Someone will follow up when they can.
 #### Before Submitting a Bug Report
 
 A good bug report includes enough detail for someone else to reproduce the
-problem. Before opening one:
+problem. Before you open one:
 
 - Make sure that you are using the latest version.
 - Check whether the issue comes from an unsupported WezTerm version,
@@ -90,7 +90,7 @@ problem. Before opening one:
 > You must never report security related issues, vulnerabilities or bugs including sensitive information to the issue tracker, or elsewhere in public. Instead report them privately through [GitHub's security advisories](https://github.com/sravioli/wezterm/security/advisories/new).
 <!-- You may add a PGP key to allow the messages to be sent encrypted as well. -->
 
-We use GitHub issues to track bugs and errors. If you run into an issue with the project:
+We use GitHub issues to track bugs and errors. If you find a problem with the project:
 
 - Open an [issue](https://github.com/sravioli/wezterm/issues/new).
 - Explain the behavior you would expect and the actual behavior.
@@ -98,16 +98,13 @@ We use GitHub issues to track bugs and errors. If you run into an issue with the
   relevant config snippet or a reduced test case when possible.
 - Provide the information you collected in the previous section.
 
-Once it's filed:
+After you file the issue:
 
 - The project team will label the issue.
 - A maintainer will try to reproduce it. If the issue does not include enough
   detail, it may be marked `needs-repro`.
-- Once the issue is reproducible, it can be marked `needs-fix` and picked up by
-  a contributor.
-
-<!-- You might want to create an issue template for bugs and errors that can be used as a guide and that defines the structure of the information to be included. If you do so, reference it here in the description. -->
-
+- When the issue is reproducible, it can be marked `needs-fix`, and then a
+  contributor can take it.
 
 ### Suggesting Enhancements
 
@@ -128,7 +125,7 @@ behavior.
 <!-- omit in toc -->
 #### How Do I Submit a Good Enhancement Suggestion?
 
-Enhancement suggestions are tracked as [GitHub issues](https://github.com/sravioli/wezterm/issues).
+We track enhancement suggestions as [GitHub issues](https://github.com/sravioli/wezterm/issues).
 
 - Use a clear title.
 - Describe the change in concrete steps.
@@ -138,8 +135,6 @@ Enhancement suggestions are tracked as [GitHub issues](https://github.com/sravio
   understand.
 - Explain why the change belongs in this config rather than in a personal
   override.
-
-<!-- You might want to create an issue template for enhancement suggestions that can be used as a guide and that defines the structure of the information to be included. If you do so, reference it here in the description. -->
 
 ### Your First Code Contribution
 
@@ -151,7 +146,7 @@ Enhancement suggestions are tracked as [GitHub issues](https://github.com/sravio
 
 #### Setup
 
-1. **Fork** the repository on GitHub - either through the GitHub web UI or with the [GitHub CLI](https://cli.github.com/):
+1. **Fork** the repository on GitHub, through the GitHub web UI or with the [GitHub CLI](https://cli.github.com/):
 
    ```sh
    gh repo fork sravioli/wezterm --clone=false
@@ -213,51 +208,51 @@ Rename-Item "$env:USERPROFILE\.config\wezterm.bak" "wezterm"
 
 This is a modular WezTerm configuration written in Lua. The main pieces are:
 
-- **`wezterm.lua`** - Entry point. Reads `overrides/`, pins plugins with jetpack, loads events (side-effect), builds the config via `Config:add()` chaining, applies the override files' `mappings` through Chord, then runs their `config` functions.
-- **`config/`** - Config modules (appearance, font, GPU, tab bar, general). Each returns a table of WezTerm options.
-- **`events/`** - WezTerm event handlers: command palette entries, window title and the new-tab button. mosaic.wz draws the status and tab bars. Conditionally loaded based on `Opts`.
-- **`mappings/`** - Keybindings using Vim-style notation (`<C-S-a>`, `<leader>w`). Split into `default.lua` (global keys) and `modes.lua` (modal key tables).
-- **`opts/`** - Central configuration registry. Controls feature flags and local config-builder options. Optional features check `Opts.X.enabled` before loading. `opts/statusbar.lua` holds mosaic's default options; it is not part of `Opts`.
-- **`plugins.lua`** - The jetpack spec: every plugin, its default `opts` (merged with the `plugins.<name>` overrides), `init` and `config`. jetpack runs `opts`/`init` in `jetpack.setup` and `config` in `jetpack.apply_to_config`.
-- **`utils/`** - Shared utilities that remain local to this config: config builder, override loader, tab titles, and `utils/chord.lua` (chord.wz plus this config's chord helpers).
-- **`overrides/`** - **User customization layer.** Every `overrides/*.lua` file is loaded by `utils/overrides.lua`, in byte order of name, before any plugin. Each returns any of `spec`, `log`, `opts`, `plugins`, `mappings` and `config`; see `overrides/README.md`.
+- **`wezterm.lua`**: Entry point. Reads `overrides/`, pins plugins with jetpack, loads events (side-effect), builds the config via `Config:add()` chaining, applies the override files' `mappings` through Chord, then runs their `config` functions.
+- **`config/`**: Config modules (appearance, font, GPU, tab bar, general). Each returns a table of WezTerm options.
+- **`events/`**: WezTerm event handlers for command palette entries, window title and the new-tab button. mosaic.wz draws the status and tab bars. The handlers load conditionally, based on `Opts`.
+- **`mappings/`**: Keybindings in Vim-style notation (`<C-S-a>`, `<leader>w`). They are split into `default.lua` (global keys) and `modes.lua` (modal key tables).
+- **`opts/`**: Central configuration registry. It controls feature flags and local config-builder options. Optional features check `Opts.X.enabled` before they load. `opts/statusbar.lua` holds mosaic's default options. It is not part of `Opts`.
+- **`plugins.lua`**: The jetpack spec: every plugin, its default `opts` (merged with the `plugins.<name>` overrides), `init` and `config`. jetpack runs `opts`/`init` in `jetpack.setup` and `config` in `jetpack.apply_to_config`.
+- **`utils/`**: Shared utilities that remain local to this config: config builder, override loader, tab titles, and `utils/chord.lua` (chord.wz plus this config's chord helpers).
+- **`overrides/`**: **User customization layer.** `utils/overrides.lua` loads every `overrides/*.lua` file, in byte order of name, before any plugin. Each file returns any of `spec`, `log`, `opts`, `plugins`, `mappings` and `config`. See `overrides/README.md`.
 
 > [!IMPORTANT]
-> Never modify core files for personal tweaks. Use the `overrides/` directory
-> instead. It lets you customize the config without changing upstream files.
+> Never change core files for personal tweaks. Use the `overrides/` directory
+> instead. It lets you customize the config and keep upstream files unchanged.
 
 #### Key conventions
 
 - **Plugins load as `require "<name>.api"`.** jetpack puts each pinned clone on `package.path`, and every plugin's `plugin/init.lua` returns its `<name>.api` module, so this loads the pinned copy. Require `utils.chord` instead of `chord.api` to get this config's chord helpers too.
-- **Modules return tables.** Config modules return a table of WezTerm options; event modules register handlers as a side effect.
+- **Modules return tables.** Config modules return a table of WezTerm options. Event modules register handlers as a side effect.
 - **Opts-driven feature flags.** Every optional feature checks `Opts.X.enabled` before loading.
 - **Vim-style key notation.** All keybindings use human-readable Vim notation (e.g. `<C-S-c>` for Ctrl+Shift+C).
-- **Deep merge strategy.** `require("utils.overrides").merge(base, ...)` deep-merges into a new table; lists are replaced whole.
+- **Deep merge strategy.** `require("utils.overrides").merge(base, ...)` deep-merges into a new table. It replaces lists whole.
 
 #### Testing changes
 
 Load the actual configuration with `wezterm --config-file wezterm.lua show-keys
---lua` after integration changes. Plugin-specific suites and lint commands
-are documented in each plugin checkout.
+--lua` after integration changes. Each plugin checkout documents its own test
+suites and lint commands.
 
 Normal loads return a plain config table. WezTerm still rejects values of the
 wrong type, but a misspelled key is not reported as an error. The strict
 `config_builder` catches it and suggests the right name. It costs about 160 ms
-per load, because every assignment rebuilds the whole config, so it only runs
-when `WEZTERM_STRICT=1` is set. Validate strictly after editing `config/` or a
-`config` function in `overrides/`:
+per load, because every assignment rebuilds the whole config. Thus it runs only
+when `WEZTERM_STRICT=1` is set. Run the strict check after you edit `config/` or
+a `config` function in `overrides/`:
 
 ```sh
 ! WEZTERM_STRICT=1 wezterm ls-fonts --text a 2>&1 >/dev/null | grep ERROR
 ```
 
 WezTerm exits 0 even when the config is invalid, so the command checks for an
-`ERROR` line instead: it prints the problem and fails when one is found.
+`ERROR` line. When it finds one, it prints the problem and fails.
 
 WezTerm **live-reloads** the configuration whenever a file changes. To debug:
 
-1. Press `Ctrl+Shift+L` to open the **debug overlay** - this shows logs, errors, and Lua print output.
-2. Check the WezTerm error window that pops up on config parse errors.
+1. Press `Ctrl+Shift+L` to open the **debug overlay**. It shows logs, errors, and Lua print output.
+2. Check the WezTerm error window. It opens on config parse errors.
 3. Use the logger to add debug output to your modules. Raise the level with `log = { threshold = "DEBUG" }` in an override file.
 
 ### Improving The Documentation
@@ -266,11 +261,11 @@ Documentation lives on the
 [GitHub wiki](https://github.com/sravioli/wezterm/wiki). Fixes, clearer
 explanations, and focused examples are welcome.
 
-When working on documentation, keep in mind:
+When you work on documentation, keep in mind:
 
 - **Documentation license.** All documentation is licensed under [CC BY-NC 4.0](../LICENSE-DOCS).
-- **LuaCATS annotations.** All Lua files use [LuaCATS annotations](https://luals.github.io/wiki/annotations/) (`---@class`, `---@param`, `---@return`, `---@module`, etc.). Please maintain and update these annotations when modifying code.
-- **Changelog.** The `CHANGELOG.md` is **auto-generated** by [Cocogitto](https://docs.cocogitto.io/) from commit messages. Do not edit it manually.
+- **LuaCATS annotations.** All Lua files use [LuaCATS annotations](https://luals.github.io/wiki/annotations/) (`---@class`, `---@param`, `---@return`, `---@module`, etc.). Please keep these annotations current when you change code.
+- **Changelog.** [Cocogitto](https://docs.cocogitto.io/) generates `CHANGELOG.md` from commit messages. Do not edit it manually.
 
 ## Styleguides
 ### Commit Messages
@@ -300,7 +295,7 @@ refactor(chord): simplify modifier parsing
 | `refactor` | Code change (no new feature/fix)     | Refactoring       |
 | `docs`     | Documentation only                   | Documentation     |
 | `style`    | Formatting, missing semicolons, etc. | Style             |
-| `test`     | Adding or correcting tests           | Tests             |
+| `test`     | Adding or fixing tests               | Tests             |
 | `perf`     | Performance improvement              | Performance       |
 | `ci`       | CI configuration                     | Continuous Integration |
 | `build`    | Build system or dependencies         | Build             |
@@ -319,9 +314,9 @@ Scopes are freeform but should match a directory or feature area: `config`, `eve
 
 ### Code Style
 
-Lua code is formatted with [StyLua](https://github.com/JohnnyMorganz/StyLua), configured in [`.stylua.toml`](../.stylua.toml). **Run `stylua .` before committing.**
+Format Lua code with [StyLua](https://github.com/JohnnyMorganz/StyLua). Its configuration is in [`.stylua.toml`](../.stylua.toml). **Run `stylua .` before you commit.**
 
-Key settings:
+Main settings:
 
 | Setting            | Value              | Notes |
 | ------------------ | ------------------ | ----- |
@@ -330,18 +325,18 @@ Key settings:
 | Line endings       | Unix (LF)          | Even on Windows |
 | Quote style        | `AutoPreferDouble`  | Prefers `"`, falls back to `'` when fewer escapes |
 | Call parentheses   | `None`             | Omit parens on single string/table arg calls (e.g. `require "foo"`) |
-| Require sorting    | Enabled            | Consecutive `require` blocks are sorted automatically |
+| Require sorting    | Enabled            | StyLua sorts consecutive `require` blocks automatically |
 
 Additional guidelines:
 
 - Use [LuaCATS annotations](https://luals.github.io/wiki/annotations/) for all public functions, classes, and module-level types.
 - Use `selene` inline annotations sparingly where needed: `-- selene: allow(unused_variable)`.
-- Keep modules focused - one responsibility per file.
+- Keep modules focused: one responsibility per file.
 
 ## Join The Project Team
 
-Interested in becoming a maintainer? Consistent, quality contributions are the way in. If you'd like to discuss a larger role, open an issue or reach out directly.
+To become a maintainer, make consistent, quality contributions. If you'd like to discuss a larger role, open an issue or contact the project team directly.
 
 <!-- omit in toc -->
 ## Attribution
-This guide was originally generated by [**contributing-gen**](https://github.com/bttger/contributing-gen) and has been tailored for the sravioli/wezterm project.
+[**contributing-gen**](https://github.com/bttger/contributing-gen) generated the first version of this guide. The sravioli/wezterm project then adapted it.

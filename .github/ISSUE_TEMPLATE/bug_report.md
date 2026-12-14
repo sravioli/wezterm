@@ -21,7 +21,7 @@ Steps to reproduce the behavior:
 Describe what you expected to happen.
 
 ## Actual behavior
-What actually happens instead. Include error messages if any.
+Describe what actually happens. Include error messages, if any.
 
 ## Environment
 Please include:
@@ -34,10 +34,10 @@ Please include:
 If this is related to your custom configuration:
 
 - Relevant sections from your `wezterm.lua` or config files
-- Any custom scripts or extensions being used
+- Any custom scripts or extensions that you use
 
 ## Screenshots or recordings
 If applicable, add screenshots or recordings to help explain your problem.
 
 ## Additional context
-Any other context about the problem that might be helpful (recent changes, similar issues, etc.)
+Add any other context about the problem that might help (recent changes, similar issues, etc.)
