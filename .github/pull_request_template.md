@@ -1,30 +1,71 @@
-Thanks for contributing to this WezTerm configuration.
+### Summary
 
-This default template only points to the focused pull request templates. Please
-use the one that best matches your change:
+Describe the change and the user-facing WezTerm behavior it affects.
 
-- Configuration change:
-  - Template file:
-    https://github.com/sravioli/wezterm/blob/main/.github/PULL_REQUEST_TEMPLATE/config_change.md
-  - Query parameter: `?template=config_change.md`
-- Plugin migration:
-  - Template file:
-    https://github.com/sravioli/wezterm/blob/main/.github/PULL_REQUEST_TEMPLATE/plugin_migration.md
-  - Query parameter: `?template=plugin_migration.md`
-- Bug fix:
-  - Template file:
-    https://github.com/sravioli/wezterm/blob/main/.github/PULL_REQUEST_TEMPLATE/bug_fix.md
-  - Query parameter: `?template=bug_fix.md`
-- Documentation:
-  - Template file:
-    https://github.com/sravioli/wezterm/blob/main/.github/PULL_REQUEST_TEMPLATE/documentation.md
-  - Query parameter: `?template=documentation.md`
+### Type of Change
 
-To use one, reopen this pull request with the matching `?template=...` value in
-the URL and replace this placeholder body with the selected template.
+- [ ] Configuration change
+- [ ] Bug fix
+- [ ] Plugin migration or integration
+- [ ] Documentation only
 
-Example:
+### Motivation
 
-```text
-https://github.com/sravioli/wezterm/compare/<branch-name>?template=config_change.md
+Explain why this change is needed and why it belongs in the main config repo
+(and not in a standalone plugin).
+
+### Areas Changed
+
+- [ ] `wezterm.lua`
+- [ ] `config/`
+- [ ] `events/`
+- [ ] `mappings/`
+- [ ] `opts/`
+- [ ] `overrides/`
+- [ ] `utils/`
+- [ ] `plugins.lua`
+- [ ] Documentation (README, wiki, AGENTS.md, inline annotations)
+- [ ] Other:
+
+### Details
+
+Describe how the config behaves after this change: startup, reload, default
+values, keybindings, platform-specific handling and failure cases.
+
+For a **bug fix**, also give the smallest setup that reproduces the issue, the
+root cause and why the fix works.
+
+For a **plugin migration**, also describe what moved, what stayed in the main
+config and the compatibility path for existing usage.
+
+```lua
+-- relevant config, mapping, event or plugin setup (before / after, if helpful)
 ```
+
+### Validation
+
+- [ ] Reloaded config in an existing WezTerm window.
+- [ ] Restarted WezTerm from a clean launch.
+- [ ] Verified relevant keybindings, events, status/tab rendering or plugin state.
+- [ ] Verified platform-specific behavior where applicable.
+- [ ] Ran focused lint/tests where available.
+- [ ] Checked links, paths and examples against the implementation (docs).
+- [ ] Not applicable:
+
+### Compatibility
+
+- [ ] Non-breaking
+- [ ] Potentially breaking
+- [ ] Breaking
+
+If this is potentially breaking or breaking, explain the migration path.
+
+### Checklist
+
+- [ ] The change is scoped to what this pull request describes.
+- [ ] Plugin source changes are not mixed into this pull request.
+- [ ] Plugins are listed and set up in `plugins.lua`; consumer files do not call
+      `wezterm.plugin.require()` directly.
+- [ ] Public config options, keybindings and examples are documented.
+- [ ] The changelog was not edited manually.
+- [ ] Unrelated dirty files were not committed.
