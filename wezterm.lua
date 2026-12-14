@@ -37,7 +37,9 @@ package.path = jetpack_dir
   .. "/plugin/?/init.lua;"
   .. package.path
 
--- Before any plugin loads: override files feed the spec and every setup.
+-- Only reads the override files; nothing is applied here. They are read first
+-- because the spec and every plugin setup need them, and each value is merged
+-- over the defaults where it is used, so the overrides always win.
 local overrides = require "utils.overrides"
 overrides.load()
 
