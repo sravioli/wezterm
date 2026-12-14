@@ -99,6 +99,9 @@ return {
   {
     "sravioli/stargaze.wz",
     version = "^1.0",
+    -- Opt-in: it stars repositories from your own GitHub account. Turn it on
+    -- with `spec = { { "sravioli/stargaze.wz", enabled = true } }` in an override.
+    enabled = false,
     opts = opts("stargaze", function()
       return { unstar_on_uninstall = true }
     end),
