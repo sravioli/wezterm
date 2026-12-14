@@ -21,10 +21,10 @@ local function opts(name, defaults)
 end
 
 return {
-  { "sravioli/jetpack.wz", version = "^0.3" },
+  { "sravioli/jetpack.wz", version = "^0.4" },
   {
     "sravioli/warp.wz",
-    version = "^1.0",
+    version = "^1.1",
     init = function(warp)
       -- Global: reaches every logger made through warp, the plugins' too.
       warp.log.setup(overrides.merged("log", {
@@ -70,7 +70,7 @@ return {
   },
   {
     "sravioli/harbor.wz",
-    version = "^0.3",
+    version = "^1.0",
     opts = opts("harbor", function()
       return {
         picker = { hint_position = "status" },
@@ -81,10 +81,10 @@ return {
       harbor.apply_to_config(c)
     end,
   },
-  { "sravioli/memo.wz", version = "^0.2" },
+  { "sravioli/memo.wz", version = "^1.0" },
   {
     "sravioli/mosaic.wz",
-    version = "^1.0",
+    version = "^1.1",
     opts = opts("mosaic", function()
       return (require "opts.statusbar")
     end),
