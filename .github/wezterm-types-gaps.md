@@ -1,13 +1,14 @@
 # wezterm-types gaps
 
-Places where [gonstoll/wezterm-types](https://github.com/gonstoll/wezterm-types)
-(checked at `bba4eac`, upstream `main` as of 2025-06-19) does not match the
-WezTerm API this config and the `.wz` plugins use. Each one is a candidate
-upstream contribution. Remove an entry once the fix ships in wezterm-types.
+This page lists places where
+[gonstoll/wezterm-types](https://github.com/gonstoll/wezterm-types) does not
+match the WezTerm API that this config and the `.wz` plugins use. The check used
+`bba4eac`, upstream `main` as of 2025-06-19. Each entry is a candidate upstream
+contribution. Remove an entry once the fix ships in wezterm-types.
 
-Found by diffing every `wezterm.*` access and window, pane and tab method call
-in this repository and in the plugins against the declarations in
-wezterm-types, then checking each hit by hand.
+The search diffed every `wezterm.*` access in this repository and in the plugins
+against the declarations in wezterm-types. It also diffed every window, pane and
+tab method call. Each hit was then checked by hand.
 
 ## Missing
 
@@ -24,11 +25,11 @@ wezterm-types, then checking each hit by hand.
 | API | Declared | Should be | Hit in | Workaround today |
 | --- | --- | --- | --- | --- |
 | `PaneInformation.current_working_dir` | `string` | `Url?` on current WezTerm (the method next to it already allows `Url`) | `events/format-window-title.lua:34` (`cwd_uri.file_path`) | none: `undefined-field` |
-| `Pane:get_current_working_dir()` | `string \| Url` | `Url?`: nil when unknown ("if known" in its own description); `string` only on old builds | `warp.wz/plugin/warp/filesystem.lua:173,210` | `---@diagnostic disable-line: undefined-field` after a `type(...) == "userdata"` check |
+| `Pane:get_current_working_dir()` | `string \| Url` | `Url?`: nil when unknown ("if known" in its own description). `string` only on old builds | `warp.wz/plugin/warp/filesystem.lua:173,210` | `---@diagnostic disable-line: undefined-field` after a `type(...) == "userdata"` check |
 
 ## Not wezterm-types gaps
 
-Checked and ruled out, so they need not be looked at again:
+These items were checked and ruled out, so nobody needs to check them again:
 
 - `require "wezterm"` typed as this config: LuaLS resolves the module to the
   repository's own `wezterm.lua`. The files cast it (`---@class Wezterm`,
@@ -39,4 +40,4 @@ Checked and ruled out, so they need not be looked at again:
 - `Mosaic.Options` fields (`config/tab-bar.lua:13`): mosaic declares the class
   only as casts, with no `@field` lines. Fix in mosaic.wz.
 - The plugins' APIs (`chord.command`, `lantern.light`, ...): LuaLS needs the
-  jetpack clones in its library; lazydev loads them in Neovim.
+  jetpack clones in its library. In Neovim, lazydev loads them.

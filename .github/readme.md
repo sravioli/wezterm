@@ -73,9 +73,9 @@ module gives up detail before the bar gives up a module. Here is the same bar at
 </picture>
 
 The clock drops the weekday, then the date. At 80 columns the cwd shrinks to
-its icon; at 55 the hostname does too, and the clock and battery make room.
+its icon. At 55 the hostname does too, and the clock and battery make room.
 Each module tries its full form, then its shorter variants, its text alone, its
-icon alone and a truncated text, and hides only when it is allowed to. The
+icon alone and a truncated text. It hides only when it is allowed to. The
 layout keeps the combination that shows the most. In a mode, the cwd and
 hostname step aside for the mode's key hints.
 
@@ -86,9 +86,10 @@ key hints for the active mode, then cwd, hostname, clock and battery.
 Change the layout, position or preset with `plugins.mosaic` in an override
 file (see [Customization](#customization)).
 
-For comparison, the same tabs at 105 columns with a fixed right status in
-place of mosaic's, as this config had before mosaic. WezTerm gives the tabs
-their room first, so each new tab cuts the status off wherever they end.
+For comparison, the image below shows the same tabs at 105 columns with a
+fixed right status in place of mosaic's. This config had that status before
+mosaic. WezTerm gives the tabs their room first, so each new tab cuts the status
+off wherever they end.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/stock/light.png">
@@ -124,9 +125,9 @@ Other leader bindings:
 | `<leader>b` | Previous workspace |
 | `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
 
-While the leader is held, the bar lists every leader binding, as above: modes
-first as mnemonics, then the other bindings with as much of their description
-as fits.
+While the leader is held, the bar lists every leader binding, as above. Modes
+come first as mnemonics, then the other bindings with as much of their
+description as fits.
 
 <details>
 <summary>See the command, Harbor and jetpack pickers</summary>
@@ -238,7 +239,7 @@ in `overrides/` (see `overrides/README.md`).
 
 More than 50 keybindings use Vim notation and
 [chord.wz](https://github.com/sravioli/chord.wz) translates them to WezTerm's
-native format. Global bindings live in `mappings/default.lua`; modal tables
+native format. Global bindings live in `mappings/default.lua`, and modal tables
 live in `mappings/modes.lua`.
 
 ```lua
@@ -253,7 +254,7 @@ live in `mappings/modes.lua`.
 `plugins.lua` is the jetpack spec: every plugin, the release range it may
 update within, and its default setup options. `jetpack-lock.json` records the
 exact commit of each one, so every machine loads the same code. Update from the
-jetpack picker (`<leader>j`); `undo` there goes back to the previous commits.
+jetpack picker (`<leader>j`). Its `undo` action goes back to the previous commits.
 
 | Plugin | Role |
 |--------|------|
@@ -289,10 +290,10 @@ return { spec = { { "sravioli/stargaze.wz", enabled = true } } }
 v7 replaces most in-house code with plugins. If you only cloned and pulled,
 `git pull` and a restart are enough: the first launch installs the plugins.
 
-If you changed tracked files, the migration script moves you over. It copies
-the config folder to `wezterm.v6-backup`, saves your changes as
-`overrides/v6-changes.patch` and lists them in `overrides/v6.lua` with where
-each one goes, then moves the checkout to v7, asking before it discards
+If you changed tracked files, use the migration script. It copies the config
+folder to `wezterm.v6-backup` and saves your changes as
+`overrides/v6-changes.patch`. It lists them in `overrides/v6.lua`, with where
+each one goes. Then it moves the checkout to v7, and it asks before it discards
 anything. It does not translate the changes: port them from `overrides/v6.lua`.
 
 ```sh

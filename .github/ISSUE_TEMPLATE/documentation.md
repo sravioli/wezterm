@@ -29,7 +29,7 @@ Describe what information should be added or changed:
 - What could be explained better?
 
 ## Why this matters
-Explain why this documentation improvement would be valuable:
+Explain why this documentation improvement would be useful:
 
 - Who would benefit?
 - What problems would it solve?
@@ -43,4 +43,4 @@ If applicable, provide suggested content or examples:
 ```
 
 ## References
-Links to related issues, discussions, or external resources (if applicable)
+Add links to related issues, discussions, or external resources (if applicable).
