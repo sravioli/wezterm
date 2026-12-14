@@ -23,7 +23,7 @@ else
     "git",
     "clone",
     "--branch",
-    "0.3.0",
+    "0.4.0",
     "https://github.com/sravioli/jetpack.wz",
     jetpack_dir,
   }
