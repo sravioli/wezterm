@@ -266,7 +266,7 @@ jetpack picker (`<leader>j`); `undo` there goes back to the previous commits.
 | [mosaic.wz](https://github.com/sravioli/mosaic.wz) | Status and tab bars |
 | [memo.wz](https://github.com/sravioli/memo.wz) | Cache and persisted state |
 | [sigil.wz](https://github.com/sravioli/sigil.wz) | Process and file icons |
-| [stargaze.wz](https://github.com/sravioli/stargaze.wz) | Stars the plugins' GitHub repos |
+| [stargaze.wz](https://github.com/sravioli/stargaze.wz) | Stars the plugins' GitHub repos. Off by default: see [Customization](#customization) |
 | [kanagawa](https://github.com/kanagawa-community/wezterm) | Default colorscheme |
 
 ## Customization
@@ -275,6 +275,14 @@ Put local changes in `overrides/*.lua`, never in tracked files, so `git pull`
 stays clean. One file can change this config's switches, any plugin's options,
 the plugin list itself, key bindings, and the final WezTerm config. See
 [`overrides/README.md`](../overrides/README.md) for the format.
+
+stargaze.wz is off by default, because it stars the plugins' repos from your
+own GitHub account. To turn it on:
+
+```lua
+-- overrides/stargaze.lua
+return { spec = { { "sravioli/stargaze.wz", enabled = true } } }
+```
 
 ## Upgrading from v6
 

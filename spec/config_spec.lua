@@ -67,6 +67,15 @@ describe("overrides.spec", function()
   it("appends a new plugin", function()
     assert.are.equal(3, #with { "someone/extra.wz" })
   end)
+
+  it("turns on a plugin listed as disabled, like stargaze", function()
+    defaults[3] = { "sravioli/stargaze.wz", enabled = false, opts = opts }
+    local out = with { { "sravioli/stargaze.wz", enabled = true } }
+    defaults[3] = nil
+    assert.are.equal(3, #out)
+    assert.is_true(out[3].enabled)
+    assert.are.equal(opts, out[3].opts)
+  end)
 end)
 
 describe("tab title", function()
