@@ -4,6 +4,19 @@ local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
 local wt = require "wezterm" ---@class Wezterm
 
+---Program name when `title` is a program's path, else `title` itself: a slash
+---in a sentence (`Fix client/server sync`) does not make it a path. Windows
+---program paths may hold spaces.
+---@param title string
+---@return string
+local function program_name(title)
+  local windows_exe = title:lower():match "^%a:[/\\].*%.exe%s?$"
+  if windows_exe or not title:find "%s" then
+    title = fs.basename(title)
+  end
+  return (title:gsub("%.exe%s?$", ""))
+end
+
 ---@param tab TabInformation
 ---@param pane PaneInformation
 ---@param tabs MuxTabObj[]
@@ -23,7 +36,7 @@ wt.on("format-window-title", function(tab, pane, tabs, _panes, _config)
   end
 
   ---tab title
-  local title = fs.basename(pane.title):gsub("%.exe%s?$", "")
+  local title = program_name(pane.title)
 
   -- Same check as utils/tab-title.lua: the process itself is nvim(.exe).
   local proc = fs.basename(pane.foreground_process_name or ""):lower():gsub("%.exe$", "")
