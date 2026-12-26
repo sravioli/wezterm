@@ -16,6 +16,8 @@ local M = {}
 ---The launcher's options, shared with events/new-tab-button-click.lua.
 M.launcher = { title = "  Select/Search:", flags = "FUZZY|LAUNCH_MENU_ITEMS|DOMAINS" }
 
+-- `+ < > ^ $` need Shift on some keyboard layouts and not on others, and WezTerm
+-- matches the modifier: the modes bind both forms, the second undescribed.
 local function hint_page(direction)
   return act.Multiple {
     key.hint_action(nil, direction),
@@ -65,7 +67,9 @@ end, function(theme)
       { "<CR>", act.CopyMode "MoveToStartOfNextLine", "next line" },
       { "0", act.CopyMode "MoveToStartOfLine", "line start" },
       { "<S-$>", act.CopyMode "MoveToEndOfLineContent", "line end" },
+      { "$", act.CopyMode "MoveToEndOfLineContent", "" },
       { "^", act.CopyMode "MoveToStartOfLineContent", "" },
+      { "<S-^>", act.CopyMode "MoveToStartOfLineContent", "" },
       { "G", act.CopyMode "MoveToScrollbackBottom", "bot" },
       { "g", act.CopyMode "MoveToScrollbackTop", "top" },
       { "H", act.CopyMode "MoveToViewportTop", "view top" },
@@ -124,6 +128,7 @@ M.font = key.mode("font_mode", function(theme)
       { "<C-S-A-Left>", hint_page(-1), "" },
       { "<C-S-A-Right>", hint_page(1), "" },
       { "+", act.IncreaseFontSize, "increase size" },
+      { "<S-+>", act.IncreaseFontSize, "" },
       { "-", act.DecreaseFontSize, "decrease size" },
       { "0", act.ResetFontSize, "reset size" },
     },
@@ -161,8 +166,11 @@ M.window = key.mode("window_mode", function(theme)
 
       ---resize
       { "<", act.AdjustPaneSize { "Left", 2 }, "resize ←" },
+      { "<S-lt>", act.AdjustPaneSize { "Left", 2 }, "" },
       { "<S-gt>", act.AdjustPaneSize { "Right", 2 }, "resize →" },
+      { ">", act.AdjustPaneSize { "Right", 2 }, "" },
       { "+", act.AdjustPaneSize { "Up", 2 }, "resize ↑" },
+      { "<S-+>", act.AdjustPaneSize { "Up", 2 }, "" },
       { "-", act.AdjustPaneSize { "Down", 2 }, "resize ↓" },
     },
   }
