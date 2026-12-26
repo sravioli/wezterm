@@ -7,6 +7,7 @@ local sigil = require "sigil.api" ---@class Sigil.Api
 local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
 local str = warp.string ---@class Warp.String
+local program_name = require "utils.program-name"
 
 local Icon = sigil.symbols()
 
@@ -25,13 +26,6 @@ local SHELLS = {
 local HOME = fs.home:gsub("/+$", "")
 local HOME_BASENAME = HOME ~= "" and fs.basename(HOME) or nil
 local HOME_ICON = "󰋜 "
-
----Process name without its folder, `.exe` or case: `C:\Tools\Pwsh.exe` -> `pwsh`.
----@param name string
----@return string
-local function bare(name)
-  return (fs.basename(name):lower():gsub("%.exe$", ""))
-end
 
 ---`text` with the home folder collapsed to `~` wherever it starts a whole path
 ---word: `fish in /home/me/src` -> `fish in ~/src`; `/home/media` is left alone.
@@ -128,6 +122,18 @@ local function parse_title(title)
   end
 end
 
+---Whether `rest`, the text beside a shell's name, names the folder it is in and
+---not a script it runs (`bash deploy.sh`, `bash ~/deploy.sh`).
+---@param rest string
+---@return boolean
+local function names_folder(rest)
+  if rest == "" or rest == HOME_BASENAME or rest:match "^in%s" then
+    return true
+  end
+  local is_path = rest:match "^[~/]" or rest:match "^%a:[/\\]"
+  return is_path ~= nil and not rest:match "[^/\\]%.%a*sh%f[%W]"
+end
+
 local function format_shell(pane, process, rest, title_budget)
   local cwd = (rest or ""):gsub("^in%s+", "")
   local at = pane_cwd(pane)
@@ -181,12 +187,12 @@ local function resolve_title(pane, raw_title, title_budget)
   local process, rest = parse_title(title)
 
   -- Shell special treatment
-  if process and SHELLS[bare(process)] then
+  if process and SHELLS[program_name(process)] and names_folder(rest) then
     return format_shell(pane, process, rest, title_budget)
   end
 
-  -- Neovim special treatment; events/format-window-title.lua checks the same way.
-  if bare(pane.foreground_process_name or "") == "nvim" then
+  -- Neovim special treatment
+  if program_name(pane.foreground_process_name) == "nvim" then
     return format_neovim(pane, title_budget)
   end
 

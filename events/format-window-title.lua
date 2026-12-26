@@ -2,14 +2,15 @@
 
 local warp = require "warp.api" ---@class Warp.Api
 local fs = warp.filesystem ---@class Warp.FileSystem
+local program_name = require "utils.program-name"
 local wt = require "wezterm" ---@class Wezterm
 
----Program name when `title` is a program's path, else `title` itself: a slash
+---Its last part when `title` is a program's path, else `title` itself: a slash
 ---in a sentence (`Fix client/server sync`) does not make it a path. Windows
 ---program paths may hold spaces.
 ---@param title string
 ---@return string
-local function program_name(title)
+local function shorten(title)
   local windows_exe = title:lower():match "^%a:[/\\].*%.exe%s?$"
   if windows_exe or not title:find "%s" then
     title = fs.basename(title)
@@ -36,11 +37,9 @@ wt.on("format-window-title", function(tab, pane, tabs, _panes, _config)
   end
 
   ---tab title
-  local title = program_name(pane.title)
+  local title = shorten(pane.title)
 
-  -- Same check as utils/tab-title.lua: the process itself is nvim(.exe).
-  local proc = fs.basename(pane.foreground_process_name or ""):lower():gsub("%.exe$", "")
-  if proc == "nvim" then
+  if program_name(pane.foreground_process_name) == "nvim" then
     local cwd_uri = pane.current_working_dir
     local cwd = cwd_uri and fs.basename(cwd_uri.file_path) or ""
     title = ("Neovim (dir: %s)"):format(cwd)
