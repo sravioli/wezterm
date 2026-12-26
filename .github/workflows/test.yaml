@@ -1,0 +1,35 @@
+---
+name: test
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  busted:
+    name: Run the specs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install busted
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 liblua5.4-dev luarocks
+          sudo luarocks --lua-version 5.4 install busted
+
+      # The specs load warp.wz where jetpack clones it, at its locked commit.
+      - name: Clone warp.wz
+        run: |
+          dir="${XDG_DATA_HOME:-$HOME/.local/share}/wezterm/jetpack/sravioli__warp.wz"
+          git clone https://github.com/sravioli/warp.wz "$dir"
+          git -C "$dir" checkout "$(jq -r '.plugins["sravioli/warp.wz"].commit' jetpack-lock.json)"
+
+      - name: Run busted
+        run: busted

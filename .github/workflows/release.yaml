@@ -22,7 +22,7 @@ jobs:
 
       # Installs cog, which the changelog step needs.
       - name: Install cocogitto
-        uses: cocogitto/cocogitto-action@v3.5
+        uses: cocogitto/cocogitto-action@ac6260150ee57e3164cd95b47fc84cdee9e3444c # v3.5
 
       # The tag that triggered this run, not the newest tag by date: a backport
       # tag must not rewrite the latest release.
@@ -32,7 +32,7 @@ jobs:
           remote > GITHUB_CHANGELOG.md
 
       - name: Upload github release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           body_path: GITHUB_CHANGELOG.md
           tag_name: ${{ github.ref_name }}
