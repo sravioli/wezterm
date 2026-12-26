@@ -41,91 +41,72 @@ local function invalidate_cache_action()
   end)
 end
 
+-- The Lantern pickers, for the commands below and the lantern mode
+-- (mappings/modes.lua). `name` is the picker's function in `lantern.light`.
+---@type { name: string, key: string, icon: string, desc: string, action: table }[]
+chord.pickers = {
+  { name = "colorscheme", key = "c", icon = "md_palette", desc = "colorscheme" },
+  { name = "font", key = "f", icon = "md_format_font", desc = "font" },
+  {
+    name = "font_size",
+    key = "s",
+    icon = "md_format_font_size_decrease",
+    desc = "font size",
+  },
+  { name = "font_leading", key = "l", icon = "fa_text_height", desc = "line height" },
+  { name = "gpu", key = "g", icon = "md_expansion_card", desc = "GPU" },
+  { name = "window_opacity", key = "o", icon = "md_opacity", desc = "window opacity" },
+  {
+    name = "window_padding",
+    key = "p",
+    icon = "md_dock_window",
+    desc = "window padding",
+  },
+  { name = "cursor_style", key = "u", icon = "md_cursor_text", desc = "cursor style" },
+  {
+    name = "inactive_pane_opacity",
+    key = "i",
+    icon = "md_blur_on",
+    desc = "inactive pane opacity",
+  },
+  {
+    name = "font_ligatures",
+    key = "a",
+    icon = "md_format_text",
+    desc = "font ligatures",
+  },
+  { name = "tab_bar_style", key = "t", icon = "md_tab", desc = "tab bar style" },
+}
+for _, picker in ipairs(chord.pickers) do
+  picker.action = require("lantern.api").light[picker.name]()
+end
+
 ---Config commands, shared by Chord's command picker and WezTerm's palette.
 ---@return table[]
 local function commands()
-  local lantern = require "lantern.api" ---@class Lantern
-
-  return {
+  local list = {
     {
       id = "rename-tab",
       icon = "md_rename_box",
       label = "Rename tab",
       action = rename_tab_action(),
     },
-    {
-      id = "lantern-colorscheme",
-      icon = "md_palette",
-      label = "Lantern: colorscheme",
-      action = lantern.light.colorscheme(),
-    },
-    {
-      id = "lantern-font",
-      icon = "md_format_font",
-      label = "Lantern: font",
-      action = lantern.light.font(),
-    },
-    {
-      id = "lantern-font-size",
-      icon = "md_format_font_size_decrease",
-      label = "Lantern: font size",
-      action = lantern.light.font_size(),
-    },
-    {
-      id = "lantern-font-leading",
-      icon = "fa_text_height",
-      label = "Lantern: line height",
-      action = lantern.light.font_leading(),
-    },
-    {
-      id = "lantern-gpu",
-      icon = "md_expansion_card",
-      label = "Lantern: GPU",
-      action = lantern.light.gpu(),
-    },
-    {
-      id = "lantern-window-opacity",
-      icon = "md_opacity",
-      label = "Lantern: window opacity",
-      action = lantern.light.window_opacity(),
-    },
-    {
-      id = "lantern-window-padding",
-      icon = "md_dock_window",
-      label = "Lantern: window padding",
-      action = lantern.light.window_padding(),
-    },
-    {
-      id = "lantern-cursor-style",
-      icon = "md_cursor_text",
-      label = "Lantern: cursor style",
-      action = lantern.light.cursor_style(),
-    },
-    {
-      id = "lantern-inactive-pane-opacity",
-      icon = "md_blur_on",
-      label = "Lantern: inactive pane opacity",
-      action = lantern.light.inactive_pane_opacity(),
-    },
-    {
-      id = "lantern-font-ligatures",
-      icon = "md_format_text",
-      label = "Lantern: font ligatures",
-      action = lantern.light.font_ligatures(),
-    },
-    {
-      id = "lantern-tab-bar-style",
-      icon = "md_tab",
-      label = "Lantern: tab bar style",
-      action = lantern.light.tab_bar_style(),
-    },
-    {
-      id = "invalidate-cache",
-      icon = "md_cached",
-      label = "Invalidate cache",
-      action = invalidate_cache_action(),
-    },
   }
+  for _, picker in ipairs(chord.pickers) do
+    list[#list + 1] = {
+      id = "lantern-" .. picker.name:gsub("_", "-"),
+      icon = picker.icon,
+      label = "Lantern: " .. picker.desc,
+      action = picker.action,
+    }
+  end
+  list[#list + 1] = {
+    id = "invalidate-cache",
+    icon = "md_cached",
+    label = "Invalidate cache",
+    action = invalidate_cache_action(),
+  }
+  return list
 end
 
 -- Built once per config load: each `action_callback` registers an event

@@ -6,7 +6,6 @@
 local act = require("wezterm").action
 local icon = require("sigil.api").symbol "Modes"
 local key = require "utils.chord" ---@class Chord
-local lantern = require "lantern.api" ---@class Lantern
 
 -- selene: allow(incorrect_standard_library_use)
 ---@diagnostic disable-next-line: deprecated
@@ -185,24 +184,17 @@ end) -- }}}
 
 -- {{{1 LANTERN MODE
 M.lantern = key.mode("lantern_mode", function(theme)
+  local keys = {
+    { "<ESC>", "PopKeyTable", "exit" },
+    { "<C-S-A-Left>", hint_page(-1), "" },
+    { "<C-S-A-Right>", hint_page(1), "" },
+  }
+  for _, picker in ipairs(key.pickers) do
+    keys[#keys + 1] = { picker.key, picker.action, picker.desc }
+  end
   return {
     meta = { i = icon.lantern, txt = "LANTERN", bg = theme.ansi[2], pad = 3 },
-    keys = {
-      { "<ESC>", "PopKeyTable", "exit" },
-      { "<C-S-A-Left>", hint_page(-1), "" },
-      { "<C-S-A-Right>", hint_page(1), "" },
-      { "c", lantern.light.colorscheme(), "colorscheme" },
-      { "f", lantern.light.font(), "font" },
-      { "s", lantern.light.font_size(), "font size" },
-      { "l", lantern.light.font_leading(), "line height" },
-      { "g", lantern.light.gpu(), "GPU" },
-      { "o", lantern.light.window_opacity(), "window opacity" },
-      { "p", lantern.light.window_padding(), "window padding" },
-      { "u", lantern.light.cursor_style(), "cursor style" },
-      { "i", lantern.light.inactive_pane_opacity(), "inactive pane opacity" },
-      { "a", lantern.light.font_ligatures(), "font ligatures" },
-      { "t", lantern.light.tab_bar_style(), "tab bar style" },
-    },
+    keys = keys,
   }
 end) -- }}}
 

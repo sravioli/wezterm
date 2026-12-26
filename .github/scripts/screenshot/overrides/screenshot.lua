@@ -142,7 +142,7 @@ return {
     wezterm.on("gui-startup", function()
       -- How the leader hints fit the bar: every binding gets its key, then the
       -- space left upgrades them to a word, then to the full description.
-      local tab, pane, window = wezterm.mux.spawn_window(nvim("utils/chord.lua", 250))
+      local tab, pane, window = wezterm.mux.spawn_window(nvim("utils/chord.lua", 231))
       -- The login shell in the home directory, as a new tab opens it.
       window:spawn_tab { cwd = wezterm.home_dir }
       if scene == "stock" then
