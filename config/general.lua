@@ -29,21 +29,6 @@ if fs.is_win then
     { label = "Command Prompt", args = { "cmd.exe" }, cwd = "~" },
     { label = sigil.icon "git" .. " Git bash", args = { "sh", "-l" }, cwd = "~" },
   }
-
-  -- ref: https://wezfurlong.org/wezterm/config/lua/WslDomain.html
-  Config.wsl_domains = {
-    {
-      name = "WSL:Ubuntu",
-      distribution = "Ubuntu",
-      default_cwd = "~",
-      default_prog = { "bash", "-i", "-l" },
-    },
-    {
-      name = "WSL:Alpine",
-      distribution = "Alpine",
-      default_cwd = "~",
-    },
-  }
 end
 
 Config.default_cwd = fs.home
