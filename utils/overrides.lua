@@ -123,7 +123,6 @@ local function spec_id(entry)
     id:lower():gsub("^https?://github%.com/", ""):gsub("/+$", ""):gsub("%.git$", "")
   )
 end
-M.spec_id = spec_id
 
 ---`defaults` with the files' `spec` entries: an entry for a listed plugin is
 ---merged into it, so a pinned `tag` keeps the default's `opts` and `config`;
