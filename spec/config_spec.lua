@@ -78,6 +78,17 @@ describe("overrides.spec", function()
   end)
 end)
 
+describe("overrides.is_on", function()
+  it("reads a table switch and a plain boolean", function()
+    local is_on = require("utils.overrides").is_on
+    assert.is_true(is_on(true))
+    assert.is_true(is_on { enabled = true })
+    assert.is_false(is_on(false))
+    assert.is_false(is_on { enabled = false })
+    assert.is_false(is_on(nil))
+  end)
+end)
+
 describe("tab title", function()
   package.loaded["sigil.api"] = {
     symbols = function()
