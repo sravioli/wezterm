@@ -19,9 +19,8 @@ pins each one to a release.
 >
 > - [WezTerm **nightly**](https://wezfurlong.org/wezterm/installation.html)
 > - `git` on `PATH`: the first launch clones the plugins
-> - On Windows, [PowerShell 7](https://aka.ms/powershell) (`pwsh`): the default
->   shell. To use another one, set `default_prog` in an
->   [override](#customization)
+> - Optional, on Windows: [PowerShell 7](https://aka.ms/powershell) (`pwsh`), the
+>   default shell when it is installed. Otherwise PowerShell 5 starts
 > - [Fira Code NerdFont](https://www.nerdfonts.com)
 > - [Monaspace Radon](https://github.com/githubnext/monaspace/releases/latest),
 >   [Monaspace Argon](https://github.com/githubnext/monaspace/releases/latest),

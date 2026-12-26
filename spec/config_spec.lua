@@ -266,3 +266,58 @@ describe("jetpack bootstrap", function()
     assert.are.equal(locked, cloned)
   end)
 end)
+
+describe("Windows shells", function()
+  local getenv, open = os.getenv, io.open
+  local fs = package.loaded["warp.api"].filesystem
+  local is_win = fs.is_win
+
+  after_each(function()
+    os.getenv, io.open = getenv, open
+    fs.is_win = is_win
+    package.loaded["config.general"] = nil
+  end)
+
+  ---`config.general` on a Windows where only `files` exist (true: a readable
+  ---file; a number: the error code opening it gives).
+  local function general(files)
+    fs.is_win = true
+    os.getenv = function(name)
+      return ({
+        PATH = [[C:\Windows;"C:\Program Files\PowerShell\7";C:\Users\me\WindowsApps]],
+        ProgramFiles = [[C:\Program Files]],
+      })[name]
+    end
+    io.open = function(path)
+      local found = files[path]
+      if found == true then
+        return { close = function() end }
+      end
+      return nil, "error", found or 2
+    end
+    local config = require "config.general"
+    os.getenv, io.open = getenv, open
+    return config
+  end
+
+  it("falls back to PowerShell 5 and hides what is not installed", function()
+    local config = general {}
+    assert.are.equal("powershell.exe", config.default_prog[1])
+    assert.are.equal(2, #config.launch_menu)
+  end)
+
+  it("finds PowerShell 7 and Git bash", function()
+    local config = general {
+      [ [[C:\Program Files\PowerShell\7\pwsh.exe]] ] = true,
+      [ [[C:\Program Files\Git\bin\bash.exe]] ] = true,
+    }
+    assert.are.equal("pwsh", config.default_prog[1])
+    assert.are.equal(4, #config.launch_menu)
+    assert.are.equal([[C:\Program Files\Git\bin\bash.exe]], config.launch_menu[4].args[1])
+  end)
+
+  it("finds PowerShell 7 from the Microsoft Store", function()
+    local config = general { [ [[C:\Users\me\WindowsApps\pwsh.exe]] ] = 22 }
+    assert.are.equal("pwsh", config.default_prog[1])
+  end)
+end)
