@@ -35,7 +35,15 @@ if not installed() then
   if not ok then
     error("jetpack bootstrap: git clone failed: " .. tostring(err))
   end
-  local renamed, why = os.rename(tmp, jetpack_dir)
+  local renamed, why
+  -- Retried: on Windows a virus scanner can hold the new files for a moment.
+  for _ = 1, 5 do
+    renamed, why = os.rename(tmp, jetpack_dir)
+    if renamed or installed() then
+      break
+    end
+    wt.sleep_ms(200)
+  end
   if not renamed then
     wt.run_child_process(
       windows and { "cmd.exe", "/c", "rmdir", "/s", "/q", (tmp:gsub("/", "\\")) }
