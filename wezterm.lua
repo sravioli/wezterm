@@ -1,7 +1,8 @@
--- jetpack loads from its own clone, pinned in jetpack-lock.json like every other
--- plugin; it installs the rest and redirects every later `wezterm.plugin.require`
--- to their pinned clones. The clone and `setup` run git, which needs the config's
--- own coroutine: not inside a `require`.
+-- jetpack loads from its own clone, made here at the release jetpack-lock.json
+-- records (spec/config_spec.lua checks that they agree). It installs the rest
+-- and redirects every later `wezterm.plugin.require` to their pinned clones. The
+-- clone and `setup` run git, which needs the config's own coroutine: not inside
+-- a `require`.
 local wt = require "wezterm" ---@class Wezterm
 -- jetpack's own default root (jetpack/config.lua `default_root`), so jetpack
 -- loads from the clone it manages.
@@ -15,25 +16,40 @@ end
 data = data or (wt.home_dir .. (windows and "/AppData/Local" or "/.local/share"))
 local jetpack_dir = data:gsub("\\", "/"):gsub("/+$", "")
   .. "/wezterm/jetpack/sravioli__jetpack.wz"
-local f = io.open(jetpack_dir .. "/plugin/init.lua")
-if f then
-  f:close()
-else
+local function installed()
+  local f = io.open(jetpack_dir .. "/plugin/init.lua")
+  return f ~= nil and f:close()
+end
+if not installed() then
+  -- Cloned aside, then renamed: an interrupted clone, or another WezTerm
+  -- launching at the same time, never leaves a partial `jetpack_dir`.
+  local tmp = jetpack_dir .. ".tmp-" .. os.time() .. tostring({}):gsub("%W", "")
   local ok, _, err = wt.run_child_process {
     "git",
     "clone",
     "--branch",
     "0.4.0",
     "https://github.com/sravioli/jetpack.wz",
-    jetpack_dir,
+    tmp,
   }
   if not ok then
-    error(
-      ("jetpack bootstrap: git clone failed: %s\nIf an interrupted launch left %s behind, delete that folder and restart WezTerm."):format(
-        tostring(err),
-        jetpack_dir
-      )
+    error("jetpack bootstrap: git clone failed: " .. tostring(err))
+  end
+  local renamed, why = os.rename(tmp, jetpack_dir)
+  if not renamed then
+    wt.run_child_process(
+      windows and { "cmd.exe", "/c", "rmdir", "/s", "/q", (tmp:gsub("/", "\\")) }
+        or { "rm", "-rf", tmp }
     )
+    -- Not an error when another launch finished first.
+    if not installed() then
+      error(
+        ("jetpack bootstrap: %s\nDelete %s and restart WezTerm."):format(
+          tostring(why),
+          jetpack_dir
+        )
+      )
+    end
   end
 end
 package.path = jetpack_dir
