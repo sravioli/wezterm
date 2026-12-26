@@ -152,6 +152,17 @@ function M.spec(defaults)
   return out
 end
 
+---Whether an `opts.events` switch is on: `{ enabled = true }`, or a plain
+---boolean from an override.
+---@param switch table|boolean|nil
+---@return boolean
+function M.is_on(switch)
+  if type(switch) == "table" then
+    return switch.enabled == true
+  end
+  return switch == true
+end
+
 ---Read every `overrides/*.lua`. Call it from `wezterm.lua` itself:
 ---`wezterm.glob` yields, which fails inside a `require`.
 function M.load()

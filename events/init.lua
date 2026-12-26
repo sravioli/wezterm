@@ -1,21 +1,14 @@
 local Opts = require("opts").events ---@class Opts.Events
+local is_on = require("utils.overrides").is_on
 
----Whether an event switch is on: `{ enabled = true }`, or a plain boolean.
-local function on(v)
-  if type(v) == "table" then
-    return v.enabled == true
-  end
-  return v == true
-end
-
-if on(Opts.augment_command_palette) then
+if is_on(Opts.augment_command_palette) then
   require "events.augment-command-palette"
 end
 
-if on(Opts.new_tab_button_click) then
+if is_on(Opts.new_tab_button_click) then
   require "events.new-tab-button-click"
 end
 
-if on(Opts.format_window_title) then
+if is_on(Opts.format_window_title) then
   require "events.format-window-title"
 end
