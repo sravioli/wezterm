@@ -258,6 +258,16 @@ update within, and its default setup options. `jetpack-lock.json` records the
 exact commit of each one, so every machine loads the same code. Update from the
 jetpack picker (`<leader>j`). Its `undo` action goes back to the previous commits.
 
+A plugin update rewrites `jetpack-lock.json`, which git tracks. If `git pull`
+then refuses to overwrite it, take this repository's version:
+
+```sh
+git checkout jetpack-lock.json
+git pull
+```
+
+Restart WezTerm and run **sync** in the jetpack picker.
+
 | Plugin | Role |
 |--------|------|
 | [jetpack.wz](https://github.com/sravioli/jetpack.wz) | Installs, pins and updates the plugins below |
