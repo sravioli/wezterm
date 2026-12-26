@@ -162,7 +162,7 @@ end
 
 --- Convert a raw pane/tab title into a display string.
 ---@param pane        table    active pane object
----@param raw_title   string   title from tab or active pane
+---@param raw_title   string   title of the active pane
 ---@param title_budget integer maximum cells available for the title text alone
 ---@return string
 local function resolve_title(pane, raw_title, title_budget)
@@ -192,7 +192,7 @@ local function resolve_title(pane, raw_title, title_budget)
 
   -- Default treatment
   if process then
-    title = process_icon(process) .. " " .. (rest or "")
+    title = process_icon(process) .. " " .. title
   end
 
   return truncate(title, title_budget)
@@ -203,7 +203,10 @@ end
 ---@return string
 return function(tab, max_cells)
   local pane = tab.active_pane
-  local raw_title = (tab.tab_title and #tab.tab_title > 0) and tab.tab_title or pane.title
   -- Like mosaic's default title: no control characters reach the bar.
-  return resolve_title(pane, (raw_title:gsub("%c", "")), max_cells)
+  if tab.tab_title and #tab.tab_title > 0 then
+    -- A name the user gave the tab: shown as typed.
+    return truncate((tab.tab_title:gsub("%c", "")), max_cells)
+  end
+  return resolve_title(pane, (pane.title:gsub("%c", "")), max_cells)
 end
