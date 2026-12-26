@@ -231,6 +231,9 @@ This is a modular WezTerm configuration written in Lua. The main pieces are:
 
 #### Testing changes
 
+Run the specs with `busted` (Lua 5.4) from the repository root. They load warp.wz
+from its jetpack clone, so launch WezTerm with this config once first.
+
 Load the actual configuration with `wezterm --config-file wezterm.lua show-keys
 --lua` after integration changes. Each plugin checkout documents its own test
 suites and lint commands.

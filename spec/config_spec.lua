@@ -149,4 +149,96 @@ describe("tab title", function()
   it("strips control characters", function()
     assert.is_nil(title(tab "x\27[31my", 80):find "%c")
   end)
+
+  it("shows a name the user gave the tab as typed", function()
+    local named = tab "fish"
+    named.tab_title = "nvim notes"
+    assert.are.equal("nvim notes", title(named, 80))
+  end)
+
+  it("keeps the program's name beside its icon", function()
+    assert.are.equal("<nvim> nvim notes", title(tab "nvim notes", 80))
+  end)
+end)
+
+describe("window title", function()
+  local handler
+  package.loaded.wezterm.on = function(_, fn)
+    handler = fn
+  end
+  require "events.format-window-title"
+
+  local function title(text)
+    local pane = { title = text }
+    return handler({ active_pane = pane, tab_index = 0 }, pane, { 1 })
+  end
+
+  it("shortens program paths only", function()
+    assert.are.equal("fish", title "/bin/fish")
+    assert.are.equal("pwsh", title [[C:\Program Files\PowerShell\7\pwsh.exe]])
+    assert.are.equal("Fix client/server sync", title "Fix client/server sync")
+  end)
+end)
+
+describe("leader hints", function()
+  local function noop()
+    return {}
+  end
+  package.loaded.wezterm.action = setmetatable({}, {
+    __index = function()
+      return noop
+    end,
+  })
+  package.loaded.wezterm.action_callback = noop
+  package.loaded["lantern.api"] = {
+    light = setmetatable({}, {
+      __index = function()
+        return noop
+      end,
+    }),
+  }
+  package.loaded["chord.api"] = {
+    command = { clear = noop, register_many = noop, apply = noop },
+    overlay = { apply = noop },
+    conflicts = noop,
+    __entry_lhs = function(entry)
+      return #entry.key > 1 and ("<%s>"):format(entry.key) or entry.key
+    end,
+  }
+  package.loaded["warp.api"].ribbon = {
+    new = function()
+      return {
+        text = "",
+        append = function(self, _, _, text)
+          self.text = self.text .. text
+        end,
+      }
+    end,
+  }
+  local chord = require "utils.chord"
+  chord.apply {
+    keys = {
+      { key = "w", mods = "LEADER", desc = "window mode" },
+      { key = "p", mods = "LEADER", desc = "lantern mode" },
+      { key = "o", mods = "LEADER", desc = "harbor picker" },
+      { key = "Space", mods = "LEADER", desc = "key search" },
+      { key = "x", mods = "CTRL", desc = "not a leader binding" },
+    },
+  }
+  local function hints(width)
+    return chord.leader_hint_layout(width, { background = "b", foreground = "f" }, "a").text
+  end
+
+  it("fills the width exactly, whatever it is", function()
+    for width = 0, 120 do
+      assert.are.equal(width, utf8.len(hints(width)), "at width " .. width)
+    end
+  end)
+
+  it("lists modes, then the other bindings in full when there is room", function()
+    assert.are.equal(
+      "modes: [w]indow [p] lantern │ o harbor picker / <Space> key search",
+      (hints(120):gsub("^ +", ""))
+    )
+  end)
 end)
