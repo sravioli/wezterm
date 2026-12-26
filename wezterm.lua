@@ -28,7 +28,7 @@ if not installed() then
     "git",
     "clone",
     "--branch",
-    "0.4.0",
+    "0.4.1",
     "https://github.com/sravioli/jetpack.wz",
     tmp,
   }

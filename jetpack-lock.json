@@ -4,7 +4,7 @@
     "kanagawa-community/wezterm": { "commit": "0a33c4437c0026b865fb44b3ad02a55c93a5cf4a", "ref": "1.2.1", "prev": "7cdd89a4014d1204586f8286edc0e08c841ba402", "prev_ref": "1.2.0" },
     "sravioli/chord.wz": { "commit": "7afe160882384572286c43f2bc0db4e286ccaae2", "ref": "1.3.2", "prev": "c7c4122c660b511102fda1f2ce1bc26e3ee62964", "prev_ref": "1.3.1" },
     "sravioli/harbor.wz": { "commit": "17e7b8daa21fdc6ce5edcb4c4c5034016f7daa25", "ref": "1.0.0", "prev": "03e7f449eb6faf0f08fb2dcae59ed736c7359117", "prev_ref": "0.3.1" },
-    "sravioli/jetpack.wz": { "commit": "60c1d3472295c778688d01a05d9856266c93e55a", "ref": "0.4.0", "prev": "7d792f9d39c598ce29cc3316cc83e2ee3d8a4f1f", "prev_ref": "0.3.0" },
+    "sravioli/jetpack.wz": { "commit": "fe2de86e33a9e3699855eb16b82af411e66b57f4", "ref": "0.4.1", "prev": "60c1d3472295c778688d01a05d9856266c93e55a", "prev_ref": "0.4.0" },
     "sravioli/lantern.wz": { "commit": "5fca17bf557ce44417d6b379440b43660dd1aae2", "ref": "2.0.1", "prev": "e2b790eca3ec6c69622f3df3a38c974be4f21bb5", "prev_ref": "2.0.0" },
     "sravioli/memo.wz": { "commit": "f60f62126bf09b6e1c20dfe9d729178d7e4551ef", "ref": "1.0.0", "prev": "f3fa0851b614c9ad2145c29641d1962ae763e199", "prev_ref": "0.2.1" },
     "sravioli/mosaic.wz": { "commit": "b2222ec89299e512ed1e981509eb1aa7f814d77e", "ref": "1.1.0", "prev": "5e6cdae3861d3613ebed05dd84a39542de0dd0b8", "prev_ref": "1.0.1" },
