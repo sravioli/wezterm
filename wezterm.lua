@@ -28,7 +28,12 @@ else
     jetpack_dir,
   }
   if not ok then
-    error("jetpack bootstrap: git clone failed: " .. tostring(err))
+    error(
+      ("jetpack bootstrap: git clone failed: %s\nIf an interrupted launch left %s behind, delete that folder and restart WezTerm."):format(
+        tostring(err),
+        jetpack_dir
+      )
+    )
   end
 end
 package.path = jetpack_dir
