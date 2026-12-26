@@ -3,6 +3,170 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [7.0.0](https://github.com/sravioli/wezterm/compare/495c561ba010f7aded34bd279f6ca50cc1d90abf..7.0.0) - 2026-12-26
+#### Features
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**cache**) migrate to `sravioli/memo.wz` - ([dc98f26](https://github.com/sravioli/wezterm/commit/dc98f260373dc30955091ae6f13ff7157b7cecd4)) - sravioli
+- (**chord**) migrate mappings to chord - ([d0de10a](https://github.com/sravioli/wezterm/commit/d0de10a83c354e02fd1126346afb7fc9bebdb16e)) - sravioli
+- (**chord**) migrate keymapper to chord.wz - ([87ef7a9](https://github.com/sravioli/wezterm/commit/87ef7a974e3f2b9f22f3a76ab62fdd8e99165d7a)) - sravioli
+- (**config**) update fonts - ([e39c53b](https://github.com/sravioli/wezterm/commit/e39c53bf3e06a30b6b4824edde9ef14db5ef3fb6)) - sravioli
+- (**events**) cache invalidation on cmd palette - ([3a38d63](https://github.com/sravioli/wezterm/commit/3a38d63f0588b332a0b4b6ce029c29f5ef85f1b2)) - sravioli
+- (**harbor**) load harbor.wz and bind its actions - ([02f740b](https://github.com/sravioli/wezterm/commit/02f740b3e9ae8ef52c9f6023ddedef875020bb07)) - sravioli
+- (**keymapper**) add caching and description checks - ([2b91481](https://github.com/sravioli/wezterm/commit/2b914818163bc6b16a87d75692afaa2f62f63ef5)) - sravioli
+- (**lantern**) migrate to `sravioli/lantern.wz` - ([70882bd](https://github.com/sravioli/wezterm/commit/70882bd274c97f9615f9a4ddd93d21ce6ef1308e)) - sravioli
+- (**license**) test licenses - ([f37d21d](https://github.com/sravioli/wezterm/commit/f37d21df05734a267e9d9404b39089661ab9d715)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**logger**) migrate to `sravioli/log.wz` plugin - ([4132158](https://github.com/sravioli/wezterm/commit/41321582b3edb1e0ceb69f9e30d5692177d1a226)) - sravioli
+- (**mappings**) open the jetpack picker with <leader>j - ([d25bc5f](https://github.com/sravioli/wezterm/commit/d25bc5fb0007070f0efa7802fe5a8f93bd62ec1a)) - sravioli
+- (**mappings**) enable user overrides - ([43bb90a](https://github.com/sravioli/wezterm/commit/43bb90af5d0b406ad8a8cca583139b6dcdc51365)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**mappings**) rewrite to use new util module - ([b43500d](https://github.com/sravioli/wezterm/commit/b43500d60cf2582f72bb74302060aac339796d7d)) - sravioli
+- (**opts**) add opts to simplify user customization - ([8cf2c32](https://github.com/sravioli/wezterm/commit/8cf2c32fcb9151b2740a3f2dc7a3dd3c2561144d)) - sravioli
+- (**picker**) add state persistence - ([5b98c5b](https://github.com/sravioli/wezterm/commit/5b98c5b4e1312178b19f2d36c08ab8735f17c4d0)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**picker**) simplify picker init, add lazy init - ([e2b8d20](https://github.com/sravioli/wezterm/commit/e2b8d204f53dd9aa0f27e62dab9524c074fe4c53)) - sravioli
+- (**plugs**) make stargaze opt-in - ([c12afc4](https://github.com/sravioli/wezterm/commit/c12afc41aba527f87901eb271dc21232ebb62adf)) - sravioli
+- (**plugs**) drop beacon.wz - ([cc6a8bb](https://github.com/sravioli/wezterm/commit/cc6a8bb508b627e0ad2d38227d9d39ca2fc19309)) - sravioli
+- (**plugs**) bootstrap jetpack from its pinned clone and configure plugins in its spec - ([e57c08b](https://github.com/sravioli/wezterm/commit/e57c08b766fd9f656d5f8445760f406df23f942e)) - sravioli
+- (**plugs**) manage plugins with jetpack.wz - ([ff113c0](https://github.com/sravioli/wezterm/commit/ff113c07f89d12fce4ca99c9f2cfe4171fdffcc5)) - sravioli
+- (**plugs**) load stargaze.wz from GitHub in dry-run mode - ([e86ad6c](https://github.com/sravioli/wezterm/commit/e86ad6cd02833a43e242d29c4e14792684f42f6d)) - sravioli
+- (**readme**) first rewrite draft - ([ab692cd](https://github.com/sravioli/wezterm/commit/ab692cdf850a2c46731b6f98e50d583613710693)) - sravioli
+- (**ribbon**) migrate layout utility to ribbon.wz - ([4745c72](https://github.com/sravioli/wezterm/commit/4745c721970a39eb854d9ef15cc29524615bdfe3)) - sravioli
+- (**scripts**) show the stock bar cutting off a fixed status - ([3c4fadd](https://github.com/sravioli/wezterm/commit/3c4fadd1b8f2d5c3f92dabf5bb08c295128250c0)) - sravioli
+- (**scripts**) shoot the leader hints and the stock bar as a strip - ([3f99510](https://github.com/sravioli/wezterm/commit/3f99510e2882a8396f91cabcef8862780cb1ee80)) - sravioli
+- (**scripts**) add a v6 to v7 migration script - ([0394465](https://github.com/sravioli/wezterm/commit/0394465ab104b7065c6061b1e154559ea79ee772)) - sravioli
+- (**status-bar**) improve width calculations - ([e19c7b1](https://github.com/sravioli/wezterm/commit/e19c7b16f03a6194554ec3a3027b7ff76c0f3302)) - sravioli
+- (**statusbar**) render the status and tab bars with mosaic.wz - ([52c2aea](https://github.com/sravioli/wezterm/commit/52c2aea208a54c996230dd9ca8575c7509404cc4)) - sravioli
+- (**statusbar**) group leader hints by mode - ([5a9821d](https://github.com/sravioli/wezterm/commit/5a9821d6ca4ba501db7c002fb26eb4e5db940ad0)) - sravioli
+- (**statusbar**) show leader bindings as hints - ([214b8be](https://github.com/sravioli/wezterm/commit/214b8bef09fed986855de1616b91332aa71aa440)) - sravioli
+- (**statusbar**) show Harbor picker hints - ([6969971](https://github.com/sravioli/wezterm/commit/6969971a6fc21547b50bc085deae39693caaec56)) - sravioli
+- (**statusbar**) add short clock formats - ([3eca579](https://github.com/sravioli/wezterm/commit/3eca5790e48093813c551b61942521538b4fd07b)) - sravioli
+- (**statusbar**) add group fit strategies - ([c64199a](https://github.com/sravioli/wezterm/commit/c64199a5f5b0bbf0f0073dee2245d3c4cc7e87a3)) - sravioli
+- (**tab-title**) make truncation configurable - ([7709393](https://github.com/sravioli/wezterm/commit/77093932f87171b522437ecc73e4b8a2cc9f9898)) - sravioli
+- (**tab-title**) add Copilot title formatting - ([fa57f37](https://github.com/sravioli/wezterm/commit/fa57f3725c204e5af1f2e78da37b3c60ceaceb15)) - sravioli
+- (**utils**) complete migration to `sravioli/warp.wz` - ([8b4e24d](https://github.com/sravioli/wezterm/commit/8b4e24d9680b4c356d1125c52c21115f28362746)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**utils**) complete rewrite - ([9e07e91](https://github.com/sravioli/wezterm/commit/9e07e9183a8aa159cc5cf8eac87898467a71a638)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) load overrides from any file and set up plugins in the jetpack spec - ([17a7916](https://github.com/sravioli/wezterm/commit/17a7916f98d869ffda29db69b84fac9972ca8c94)) - sravioli
+- migrate to `sravioli/warp.wz` - ([89604e8](https://github.com/sravioli/wezterm/commit/89604e83657b3dd3df47a037ea84c874706269f9)) - sravioli
+- load scheme from `sravioli/kanagawa.wz` - ([7c9c0c1](https://github.com/sravioli/wezterm/commit/7c9c0c18bb62be58a1d471f6ff3717cc71c1f3a2)) - sravioli
+#### Bug Fixes
+- (**chord**) bind the key help overlay to <leader>? - ([f807d95](https://github.com/sravioli/wezterm/commit/f807d95a1fb75593e2cfada9fc337df197cc1f63)) - sravioli
+- (**chord**) load published plugin - ([d499127](https://github.com/sravioli/wezterm/commit/d49912779ba2382bc71a14db8eb5f083a107f14f)) - sravioli
+- (**color**) merge new tab button styles - ([b219667](https://github.com/sravioli/wezterm/commit/b2196673958d40380c98d0760aafa8a78900a59c)) - sravioli
+- (**config**) start a shell that is installed on Windows - ([4bbb4af](https://github.com/sravioli/wezterm/commit/4bbb4af2b5153089daf146571abdbc4b204fa461)) - sravioli
+- (**config**) let WezTerm list the installed WSL distributions - ([ec883aa](https://github.com/sravioli/wezterm/commit/ec883aa92f53662e317a8a30a719d3dd31443a53)) - sravioli
+- (**config:font**) update Monaspace config to v1.200 - ([495c561](https://github.com/sravioli/wezterm/commit/495c561ba010f7aded34bd279f6ca50cc1d90abf)) - [@sravioli](https://github.com/sravioli)
+- (**events**) keep window titles that only contain a slash - ([81dad34](https://github.com/sravioli/wezterm/commit/81dad349737689cfe071d89472755572455b3daf)) - sravioli
+- (**events:update-status**) cast fg color to string before parsing - ([033e47d](https://github.com/sravioli/wezterm/commit/033e47d3ee2056f2735a16279c33cb6fa0a96274)) - [@sravioli](https://github.com/sravioli)
+- (**key**) rm outdated util - ([da482f6](https://github.com/sravioli/wezterm/commit/da482f653571556268f67b7e19af3ea38339fff5)) - sravioli
+- (**lantern**) preserve tab button formatting - ([a7a7236](https://github.com/sravioli/wezterm/commit/a7a7236747303926f6775de7cd157a4b39aabfff)) - sravioli
+- (**lantern**) apply persisted state after init - ([d95512f](https://github.com/sravioli/wezterm/commit/d95512f0a41ed9d3e3a889799b7fbfbe1823b8fa)) - sravioli
+- (**license**) update licenses - ([59e930e](https://github.com/sravioli/wezterm/commit/59e930e7fb14f1c04e37214d5098a000d76e8b24)) - sravioli
+- (**log**) consolidate logger - ([affc270](https://github.com/sravioli/wezterm/commit/affc270ac2a83d821d7696a86db559682ba8b0d4)) - sravioli
+- (**mappings**) bind symbol keys in modes with and without Shift - ([82a6bfc](https://github.com/sravioli/wezterm/commit/82a6bfc023af0c7f7b7e821620d32a507f16694a)) - sravioli
+- (**mappings**) bind pane resize right as <S-gt> - ([0adf654](https://github.com/sravioli/wezterm/commit/0adf6544c71bedbbbe2a587bd29b94d53107a772)) - sravioli
+- (**mappings**) share the global keys with help mode - ([a9fa000](https://github.com/sravioli/wezterm/commit/a9fa000c953b0267b501a23781c908820e0d2f9d)) - sravioli
+- (**overrides**) merge spec pins into the listed plugin - ([40ebee7](https://github.com/sravioli/wezterm/commit/40ebee70c33512aa4ed5037abf82045b8dc6adb1)) - sravioli
+- (**picker**) do not shadow path variable - ([6fe3fa7](https://github.com/sravioli/wezterm/commit/6fe3fa710b0f13ed79ca3fb70279dcce8148049d)) - sravioli
+- (**picker**) lazy init, dynamic colorscheme support - ([2572488](https://github.com/sravioli/wezterm/commit/257248827b68d08c3824d0ed6f5649cf151eebdd)) - sravioli
+- (**plugs**) update jetpack to 0.4.1 so simultaneous first launches both load - ([c2c8e25](https://github.com/sravioli/wezterm/commit/c2c8e25fedacfb5376a5d88282e2eb4f3c88ebbf)) - sravioli
+- (**plugs**) retry the jetpack rename that Windows can refuse - ([f72a188](https://github.com/sravioli/wezterm/commit/f72a18841b6ddec3d04681fc6e4e7a87b412af87)) - sravioli
+- (**plugs**) clone jetpack aside so an interrupted launch leaves nothing partial - ([cbe4bb0](https://github.com/sravioli/wezterm/commit/cbe4bb03eb30ab91b2ed7f01807bd8050804f4d3)) - sravioli
+- (**plugs**) say how to recover from an interrupted jetpack clone - ([b4873a8](https://github.com/sravioli/wezterm/commit/b4873a8f11aaf066d44f1868c88b831f50983efa)) - sravioli
+- (**plugs**) load jetpack through a plugs wrapper - ([c4d0fa9](https://github.com/sravioli/wezterm/commit/c4d0fa9362d32417c75b1558bbf0bfd3f8290b12)) - sravioli
+- (**scripts**) never delete ~/projects or capture the wrong window - ([0ca1307](https://github.com/sravioli/wezterm/commit/0ca13074d2af3952ee62589a70213bf75e18366d)) - sravioli
+- (**scripts**) keep the migration from losing user changes - ([a1405d6](https://github.com/sravioli/wezterm/commit/a1405d66d05984f0b9a56f73db9c662e679e7d8e)) - sravioli
+- (**status-bar**) key hints, hint pages navigation - ([ef118e6](https://github.com/sravioli/wezterm/commit/ef118e646f68dee9fa4216ae2acb59c745824a34)) - sravioli
+- (**statusbar**) label leader hints per binding - ([ad9a2a0](https://github.com/sravioli/wezterm/commit/ad9a2a0c7cdad12c88d1c5881d13fdb50ce275cd)) - sravioli
+- (**statusbar**) fit leader hints without paging - ([d1667eb](https://github.com/sravioli/wezterm/commit/d1667eb26499696f60d660a67598fd985d5b550a)) - sravioli
+- (**statusbar**) show styled pane zoom indicator - ([c815c2b](https://github.com/sravioli/wezterm/commit/c815c2b4ccfc3d4232bbf366e3f81a5cc515965b)) - sravioli
+- (**statusbar**) use anchor for Harbor - ([586f42c](https://github.com/sravioli/wezterm/commit/586f42c81c9b22c661e9f37a65566e61741b0c36)) - sravioli
+- (**statusbar**) refresh paged hints - ([e1284b8](https://github.com/sravioli/wezterm/commit/e1284b8cc67a7261b2b5aeb0b772c9eb8d9f7af1)) - sravioli
+- (**tab-title**) show a script run by a shell as a title, not a folder - ([8a47dd1](https://github.com/sravioli/wezterm/commit/8a47dd1ebfa7127022d5e894dc9a6586b4d7873a)) - sravioli
+- (**tab-title**) show renamed tabs as typed and keep program names - ([cef68d3](https://github.com/sravioli/wezterm/commit/cef68d388ced6c63d2b34cefc84fbb28ea7f8041)) - sravioli
+- (**tab-title**) read pane fields only and collapse home by whole path - ([21c6e66](https://github.com/sravioli/wezterm/commit/21c6e667ddc66b3d8ea231cb21eb56765f493491)) - sravioli
+- (**tab-title**) truncate folders correctly - ([b9639ed](https://github.com/sravioli/wezterm/commit/b9639ed14ff553435f42b612b71ed03d79f268a2)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**utils**) remove ls_dir function - ([be1d210](https://github.com/sravioli/wezterm/commit/be1d210cca92e000f8240b44eb74da7dd07a7176)) - sravioli
+- fail loudly on a broken config and bootstrap jetpack where it lives - ([e4de6d3](https://github.com/sravioli/wezterm/commit/e4de6d3bbdb8ef56c7d16776a107b61835cbda14)) - sravioli
+- enable stargazer.wz - ([9e6ee94](https://github.com/sravioli/wezterm/commit/9e6ee94817aeb2885b157ef7963506d77c14ac9e)) - sravioli
+- do not load harbor.wz by default - ([8ef873d](https://github.com/sravioli/wezterm/commit/8ef873d76b7908811f0e06aa4734ec57c6d30e00)) - sravioli
+- remove external inspect module - ([a8b50ec](https://github.com/sravioli/wezterm/commit/a8b50ec3f71cb672b3f9072039d7955a6f3d8901)) - sravioli
+- replace em dashes with hyphens - ([0965939](https://github.com/sravioli/wezterm/commit/096593938a19cd7ae583c2201dc0ad4c09bf2800)) - sravioli
+- rm old licenses, update code of conduct - ([9fb388e](https://github.com/sravioli/wezterm/commit/9fb388ec178aa887eb985009f5599427da18452e)) - sravioli
+- docs changes, minor fixes - ([42e8c08](https://github.com/sravioli/wezterm/commit/42e8c08a246b23cfc8c96ff36f538e9955da1fea)) - sravioli
+- rename licenses - ([cfdc96b](https://github.com/sravioli/wezterm/commit/cfdc96b5e13b49351680a965b2aa30a18ddba495)) - sravioli
+- move licenses to root - ([e63d652](https://github.com/sravioli/wezterm/commit/e63d652648ddb233e240b5b2ca19da51b4ebd098)) - sravioli
+#### Performance Improvements
+- (**bar-budget**) optimize width recording - ([3fa1229](https://github.com/sravioli/wezterm/commit/3fa1229022076bf1a8431a83f667baf09c02db86)) - sravioli
+- (**config**) run strict builder only on demand - ([4b56590](https://github.com/sravioli/wezterm/commit/4b565905885cae938065138b8bf446aa273c2389)) - sravioli
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**gpu**) use WezTerm adapter selection - ([8957692](https://github.com/sravioli/wezterm/commit/895769202d9fb88b52a10117d65faf9a5a8c632f)) - sravioli
+- (**renderer**) reduce layout fitting work - ([886496a](https://github.com/sravioli/wezterm/commit/886496a0000d129ce390a2c0d01a8b8628ff76dd)) - sravioli
+- (**statusbar**) skip unchanged status writes - ([7297db8](https://github.com/sravioli/wezterm/commit/7297db8c276292cd1429e4ffb68d62b78c491439)) - sravioli
+- (**statusbar**) reduce repaint overhead - ([4625ea1](https://github.com/sravioli/wezterm/commit/4625ea168a02476c00bf4f6f1b714cd7e0917d1a)) - sravioli
+- caching, colorscheme loading - ([670b8ea](https://github.com/sravioli/wezterm/commit/670b8ea175c166a25de4a9971046732db899d00e)) - sravioli
+- caching in status bar and layout rendering - ([4b1678c](https://github.com/sravioli/wezterm/commit/4b1678c21f2d26797eea3b3453f57099c41529a9)) - sravioli
+#### Documentation
+- (**contributing**) fix the security contact and stale statements - ([f7f374b](https://github.com/sravioli/wezterm/commit/f7f374b07fc9d10f1f8020bffcb83cd5fc514531)) - sravioli
+- (**contributing**) document WEZTERM_STRICT check - ([9062a08](https://github.com/sravioli/wezterm/commit/9062a0880a638a6095fd775903491b2b39ae9cbf)) - sravioli
+- (**github**) add pull request templates - ([8d4691d](https://github.com/sravioli/wezterm/commit/8d4691dc759c154b6273ffcccfa16d66c05f8da9)) - sravioli
+- (**logger**) rename init to meta - ([aa9e793](https://github.com/sravioli/wezterm/commit/aa9e79347c4ec93ad5b00e7d1ec5cd86bb280cf7)) - sravioli
+- (**lua**) explain why override files are read before the config - ([9bb9112](https://github.com/sravioli/wezterm/commit/9bb91128f84f80f736b2fe3e84d1cae22ea3d921)) - sravioli
+- (**lua**) polish comment wording - ([e5c8199](https://github.com/sravioli/wezterm/commit/e5c8199315039441ad85c8117ec9275b96aee91d)) - sravioli
+- (**lua**) polish comment wording - ([775d0fc](https://github.com/sravioli/wezterm/commit/775d0fcd6ea462898ab4a5c709a455c101b74649)) - sravioli
+- (**lua**) consolidate lua comments - ([2486751](https://github.com/sravioli/wezterm/commit/248675150a31a46a3f425a94a6e4c9296d44d656)) - sravioli
+- (**lua**) update annotations - ([801d9a0](https://github.com/sravioli/wezterm/commit/801d9a00b68c573e7d9c0ef21a88ae072c3fd4c4)) - sravioli
+- (**lua**) add annotations - ([5539a79](https://github.com/sravioli/wezterm/commit/5539a79232d8fb70f3b0b90e2183a3a2368e10f7)) - sravioli
+- (**meta**) align opts annotations - ([e5a0e9b](https://github.com/sravioli/wezterm/commit/e5a0e9bae4e007d20bd7dde982451661fe9b6b56)) - sravioli
+- (**readme**) explain how to pull after a plugin update - ([09fb6e8](https://github.com/sravioli/wezterm/commit/09fb6e8d8976628a00069b8d6e7e33909dcddb7a)) - sravioli
+- (**readme**) require PowerShell 7 on Windows and fix the bindings path - ([93e0447](https://github.com/sravioli/wezterm/commit/93e0447af04c86bca4896e5bc0178bb686ab2386)) - sravioli
+- (**readme**) drop decorative bold and dash-like hyphens - ([3012c70](https://github.com/sravioli/wezterm/commit/3012c7042b9216c65b5f8b81bbfbf488bad69a52)) - sravioli
+- (**readme**) add leader and Harbor hints, fix the stock bar comparison - ([58b63ca](https://github.com/sravioli/wezterm/commit/58b63caecd5fd82e8f65b49afd990874a0ed364f)) - sravioli
+- (**readme**) show the bar at four widths and fix stale claims - ([c71aa0f](https://github.com/sravioli/wezterm/commit/c71aa0feeccee9560c00e9355497a026dc2c80fb)) - sravioli
+- (**readme**) retake the harbor and jetpack screenshots - ([00b211c](https://github.com/sravioli/wezterm/commit/00b211ccd2019f8df10073407a362e43eb745b03)) - sravioli
+- (**readme**) retake the screenshots in dark and light - ([a118711](https://github.com/sravioli/wezterm/commit/a11871153082e576a0a8a5e9df992484809a742d)) - sravioli
+- (**readme**) document the plugins, overrides and v6 upgrade - ([7a0a5b2](https://github.com/sravioli/wezterm/commit/7a0a5b29ca210e54d179689250956b6a50034f5b)) - sravioli
+- (**readme**) update plugin references - ([5e23c21](https://github.com/sravioli/wezterm/commit/5e23c21d9b96d4bb1ecb56cab720e37f80f3ab00)) - sravioli
+- (**readme**) align documentation with implementation - ([c9c9803](https://github.com/sravioli/wezterm/commit/c9c980302b3674f3a762d4120a432b38d0e10fe5)) - sravioli
+- point wezterm-types gaps to DrKJeff16/wezterm-types - ([940cc58](https://github.com/sravioli/wezterm/commit/940cc581b4c0d338d774191ada228b1b412134a0)) - sravioli
+- rewrite the docs in plain language - ([6be010d](https://github.com/sravioli/wezterm/commit/6be010dec9fb5947480d8863772b118bbd598c87)) - sravioli
+- polish documentation wording - ([9905f85](https://github.com/sravioli/wezterm/commit/9905f85beb28ba25ac57a48b19911d4b6c2f4280)) - sravioli
+- fix code of conduct link - ([bd8ce65](https://github.com/sravioli/wezterm/commit/bd8ce652ac4de29e6dd5324c6aa949e8081c527a)) - sravioli
+- update contributing and code of conduct - ([bc7bb79](https://github.com/sravioli/wezterm/commit/bc7bb7978dd5cd895518d5641a35026cdbcd75fb)) - sravioli
+- update readme and license - ([30edbc1](https://github.com/sravioli/wezterm/commit/30edbc161085b2aa8c17b6831d2557b0f16746db)) - sravioli
+- update readme to highlight active development of version 7.0.0 - ([63d0742](https://github.com/sravioli/wezterm/commit/63d0742c6c2af54c10338702cb3f462666362cd1)) - sravioli
+#### Tests
+- (**overrides**) cover both forms of an event switch - ([a307ef8](https://github.com/sravioli/wezterm/commit/a307ef8dd1a42a2826d59a62b36e3466fd650e0e)) - sravioli
+- cover shell titles and the jetpack release pin - ([26e64ff](https://github.com/sravioli/wezterm/commit/26e64ff10d11590116dbf079e7e07ba42bee17c5)) - sravioli
+- cover titles, leader hints and the v6 migration - ([cc4ba28](https://github.com/sravioli/wezterm/commit/cc4ba281333bb01c13a9de7c086c48d657b99f8c)) - sravioli
+- cover override merging and tab titles - ([ef0dc99](https://github.com/sravioli/wezterm/commit/ef0dc99cbec5b7d53d8c21df98616973a3fbac1c)) - sravioli
+#### Continuous Integration
+- (**release**) publish to the pushed tag and update the actions - ([b4cb3d4](https://github.com/sravioli/wezterm/commit/b4cb3d465a091f8181631450fd532852065d047e)) - sravioli
+- run the specs on pull requests and pin the release actions - ([1121006](https://github.com/sravioli/wezterm/commit/11210064429e0431a707cac225ed57395f208f05)) - sravioli
+#### Refactoring
+- (**chord**) list the Lantern pickers once - ([5c2ee3a](https://github.com/sravioli/wezterm/commit/5c2ee3ae6c07f612b6672ad89a4e920079e7f1c8)) - sravioli
+- (**chord**) declare native modes explicitly - ([231f811](https://github.com/sravioli/wezterm/commit/231f8118a8c7bdaaa5956b99c59ba90be8d11702)) - sravioli
+- (**chord**) align mode activation mappings - ([0879f1e](https://github.com/sravioli/wezterm/commit/0879f1e736c2018fcaef4211177af1ad2357baea)) - sravioli
+- (**icons**) migrate to sigil plugin - ([eb67657](https://github.com/sravioli/wezterm/commit/eb6765736de34db518ace80cdbd60ddb9d232806)) - sravioli
+- (**meta**) annotate types next to their modules - ([df22771](https://github.com/sravioli/wezterm/commit/df22771971fa855a192179c953153120125efeb7)) - sravioli
+- (**opts**) remove tabtitle options - ([e9934c3](https://github.com/sravioli/wezterm/commit/e9934c3d13b0fba541c06111519115832a60d306)) - sravioli
+- (**opts**) configure log plugin inline - ([238d197](https://github.com/sravioli/wezterm/commit/238d197358abfff0e3745752b19fb544e056f436)) - sravioli
+- (**opts**) use ribbon defaults - ([0080a31](https://github.com/sravioli/wezterm/commit/0080a31b7d3b0c1d419b9691a0e914ca8ef8b525)) - sravioli
+- (**opts**) rename ribbon options - ([695e202](https://github.com/sravioli/wezterm/commit/695e20213f9ab9295a08db416282deda986391a2)) - sravioli
+- (**overrides**) drop an unused export - ([fcb7141](https://github.com/sravioli/wezterm/commit/fcb7141427d106dacf940b8d161a85474d097b31)) - sravioli
+- (**overrides**) share the event switch check - ([2b0b7dc](https://github.com/sravioli/wezterm/commit/2b0b7dc8f46aa340ab300f898f3348870fa546a8)) - sravioli
+- (**palette**) share one command list - ([9948c9b](https://github.com/sravioli/wezterm/commit/9948c9be0c92343b62280ba87f6e56a5055b4cba)) - sravioli
+- (**picker:gpu**) use picker to select gpu - ([c4a9f6e](https://github.com/sravioli/wezterm/commit/c4a9f6ee09ca3fb89c787224103671d9a9c897b6)) - sravioli
+- (**plugs**) load log and ribbon from warp.wz - ([f7801db](https://github.com/sravioli/wezterm/commit/f7801dbe6912c7bca68f926392e9b755a1afddd3)) - sravioli
+- (**plugs**) drop setup options that match plugin defaults - ([1e4eca9](https://github.com/sravioli/wezterm/commit/1e4eca96d13d883d912963a47fdf8cceb6db2143)) - sravioli
+- (**plugs**) simplify require statements in plugin files - ([83c79e7](https://github.com/sravioli/wezterm/commit/83c79e73723cce3b606d2f69cb846b481a086b07)) - sravioli
+- (**renderer**) reuse conditions.predicate - ([e6a2458](https://github.com/sravioli/wezterm/commit/e6a245811a19345c9d528d710369e2d1bffe09c8)) - sravioli
+- (**status-bar**) fully modular statusbar - ([5973a68](https://github.com/sravioli/wezterm/commit/5973a682521c97bd4ba7184160a02e7bb1aa9556)) - sravioli
+- (**utils**) flatten color helper - ([980c530](https://github.com/sravioli/wezterm/commit/980c530446bb5cb4e70649a8571758c6af889299)) - sravioli
+- remove unused assert utility - ([8f4cc44](https://github.com/sravioli/wezterm/commit/8f4cc44545a8306a7b0dceb634c0440f90fc666a)) - sravioli
+- simplify access to kanagawa plugin - ([3c1aca6](https://github.com/sravioli/wezterm/commit/3c1aca6f45854f1bc10a0791737672283b650091)) - sravioli
+- remove unused meta files from the project - ([8a2df28](https://github.com/sravioli/wezterm/commit/8a2df2875e3ecce94b3a7c3ce55ac4da69b41478)) - sravioli
+#### Style
+- (**tab-title**) format with stylua - ([0adf056](https://github.com/sravioli/wezterm/commit/0adf05604f386a89e8528f64517a7e0c74ae81b5)) - sravioli
+- format with stylua - ([132399e](https://github.com/sravioli/wezterm/commit/132399ed10a949a4d14a84ee0ff38c57e49f4543)) - sravioli
+
+- - -
+
 ## [6.3.4](https://github.com/sravioli/wezterm/compare/83e571ae02cbb604c0f22d733d532d612e99588e..6.3.4) - 2025-01-17
 #### Bug Fixes
 - update git clone for windows - ([83e571a](https://github.com/sravioli/wezterm/commit/83e571ae02cbb604c0f22d733d532d612e99588e)) - Dawen
