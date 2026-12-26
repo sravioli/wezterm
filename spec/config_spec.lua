@@ -85,7 +85,7 @@ describe("tab title", function()
     end,
     get = function(name)
       local bare = name:gsub("^.*[/\\]", ""):lower():gsub("%.exe$", "")
-      return ({ fish = 1, pwsh = 1, cmd = 1, nvim = 1 })[bare]
+      return ({ fish = 1, bash = 1, sh = 1, pwsh = 1, cmd = 1, nvim = 1 })[bare]
     end,
     icon = function(name)
       return "<" .. name:gsub("^.*[/\\]", ""):lower():gsub("%.exe$", "") .. ">"
@@ -158,6 +158,14 @@ describe("tab title", function()
 
   it("keeps the program's name beside its icon", function()
     assert.are.equal("<nvim> nvim notes", title(tab "nvim notes", 80))
+  end)
+
+  it("shows a script as a title, not as the shell's folder", function()
+    for _, text in ipairs { "bash deploy.sh", "bash ~/deploy.sh", "sh build.sh --all" } do
+      assert.are.equal(("<%s> %s"):format(text:match "^%S+", text), title(tab(text), 80))
+    end
+    assert.are.equal("<bash> setup-bash", title(tab "setup-bash", 80))
+    assert.are.equal("<fish> in ~/.ssh", title(tab "fish ~/.ssh", 80))
   end)
 end)
 
@@ -240,5 +248,21 @@ describe("leader hints", function()
       "modes: [w]indow [p] lantern │ o harbor picker / <Space> key search",
       (hints(120):gsub("^ +", ""))
     )
+  end)
+end)
+
+describe("jetpack bootstrap", function()
+  it("clones the release the lockfile records", function()
+    local function read(path)
+      local f = assert(io.open(path))
+      local text = f:read "a"
+      f:close()
+      return text
+    end
+    local cloned = read("wezterm.lua"):match '"%-%-branch",%s*"([^"]+)"'
+    local locked =
+      read("jetpack-lock.json"):match '"sravioli/jetpack%.wz":.-"ref": "([^"]+)"'
+    assert.is_truthy(cloned)
+    assert.are.equal(locked, cloned)
   end)
 end)
